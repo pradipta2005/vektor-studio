@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { PlotlyChart } from "@/components/ui/PlotlyChart";
+import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 
 export function ModelFoundryWorkspace({
   onToast,
@@ -148,7 +149,15 @@ export function ModelFoundryWorkspace({
 
         {/* Leaderboard & Feature Importance */}
         <div className="space-y-4 lg:col-span-8">
-          {result ? (
+          {training ? (
+            <div className="vektor-card space-y-3 rounded-xl p-5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+                <FlaskConical className="h-4 w-4 animate-pulse" />
+                Benchmarking Scikit-learn regression &amp; classification candidates...
+              </div>
+              <WorkspaceSkeleton rows={3} />
+            </div>
+          ) : result ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/35 bg-emerald-400/5 p-4 shadow-[0_0_24px_rgba(16,185,129,0.12)]">
                 <div className="flex items-center gap-3">

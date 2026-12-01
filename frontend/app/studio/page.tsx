@@ -1,14 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   BarChart3,
   Check,
   ChevronDown,
+  ChevronRight,
   Code2,
   Database,
   FlaskConical,
@@ -16,12 +18,16 @@ import {
   GitBranch,
   LayoutDashboard,
   LogOut,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Search,
   Settings2,
   Sparkles,
+  Sun,
   Trash2,
+  User,
   X,
 } from "lucide-react";
 import { fetchAccountProfile, fetchHealth } from "@/lib/api";
@@ -30,6 +36,7 @@ import { useProject } from "@/context/ProjectContext";
 import { StudioDockSidebar, type DockNavItem } from "@/components/ui/FloatingDockNav";
 import { VektorLogo } from "@/components/ui/VektorLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   ProjectOverviewWorkspace,
   type WorkspaceResumeOptions,
@@ -64,6 +71,7 @@ function getInitials(name: string, email: string): string {
 
 export default function StudioWorkbenchPage() {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
   const {
     projects,
     activeProjectId,
@@ -77,8 +85,13 @@ export default function StudioWorkbenchPage() {
   const [activeWs, setActiveWs] = useState<WorkspaceId>("overview");
   const [collapsed, setCollapsed] = useState(false);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
+  const [metadataMode, setMetadataMode] = useState<string>("checking");
   const [pinnedItems, setPinnedItems] = useState<PinnedDashboardItem[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // Command Search (Ctrl+K) Palette
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
 
   // Resume deep-link state populated from ProjectOverviewWorkspace
   const [resumeConvId, setResumeConvId] = useState<string | null>(null);
@@ -130,8 +143,14 @@ export default function StudioWorkbenchPage() {
 
   useEffect(() => {
     fetchHealth()
-      .then(() => setBackendOnline(true))
-      .catch(() => setBackendOnline(false));
+      .then((h) => {
+        setBackendOnline(true);
+        setMetadataMode(h.metadata_mode || "supabase");
+      })
+      .catch(() => {
+        setBackendOnline(false);
+        setMetadataMode("offline");
+      });
 
     (async () => {
       try {
@@ -156,6 +175,93 @@ export default function StudioWorkbenchPage() {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const commandActions = useMemo(() => {
+    const q = cmdQuery.trim().toLowerCase();
+    const isDarkTheme = resolvedTheme !== "light";
+    const base = [
+      ...STUDIO_NAV.map((item) => ({
+        id: `ws_${item.id}`,
+        group: "Workspaces",
+        label: item.label,
+        hint: item.subtitle,
+        icon: item.icon,
+        run: () => {
+          setActiveWs(item.id);
+          setCmdOpen(false);
+        },
+      })),
+      ...projects.map((p) => ({
+        id: `proj_${p.id}`,
+        group: "Switch Project",
+        label: p.name,
+        hint: p.id === activeProjectId ? "Active project" : p.description || "Isolated DuckDB project",
+        icon: <FolderGit2 className="h-4 w-4 text-[var(--accent-primary)]" />,
+        run: () => {
+          handleSwitchProject(p.id);
+          setCmdOpen(false);
+        },
+      })),
+      {
+        id: "action_new_project",
+        group: "Quick Actions",
+        label: "Create New Isolated Project",
+        hint: "Provision DuckDB lakehouse + Postgres scope",
+        icon: <Plus className="h-4 w-4 text-emerald-500" />,
+        run: () => {
+          setCmdOpen(false);
+          setNewProjModalOpen(true);
+        },
+      },
+      {
+        id: "action_toggle_theme",
+        group: "Quick Actions",
+        label: isDarkTheme ? "Switch to Alabaster Daylight Mode" : "Switch to Obsidian Dark Mode",
+        hint: "Instant dual-theme switch",
+        icon: isDarkTheme ? (
+          <Sun className="h-4 w-4 text-amber-500" />
+        ) : (
+          <Moon className="h-4 w-4 text-indigo-500" />
+        ),
+        run: () => {
+          setTheme(isDarkTheme ? "light" : "dark");
+          setCmdOpen(false);
+        },
+      },
+      {
+        id: "action_account",
+        group: "Quick Actions",
+        label: "Open Account & Theme Settings",
+        hint: "/studio/account",
+        icon: <User className="h-4 w-4 text-[var(--text-secondary)]" />,
+        run: () => {
+          setCmdOpen(false);
+          router.push("/studio/account");
+        },
+      },
+    ];
+    if (!q) return base;
+    return base.filter(
+      (a) =>
+        a.label.toLowerCase().includes(q) ||
+        a.hint.toLowerCase().includes(q) ||
+        a.group.toLowerCase().includes(q)
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cmdQuery, projects, activeProjectId, resolvedTheme]);
 
   const handlePinItem = (item: PinnedDashboardItem) => {
     setPinnedItems((prev) => {
@@ -243,10 +349,10 @@ export default function StudioWorkbenchPage() {
   const monogramColor = isMonogram ? userAvatar.replace("monogram:", "") || "#38BDF8" : "#38BDF8";
 
   return (
-    <div className="flex min-h-screen bg-[#06080F] text-[#F8FAFC]">
+    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Collapsible 240px Sidebar */}
       <aside
-        className={`flex shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#06080F] p-3 transition-all duration-200 ${
+        className={`flex shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-all duration-200 ease-editorial ${
           collapsed ? "w-16" : "w-60"
         }`}
       >
@@ -423,49 +529,71 @@ export default function StudioWorkbenchPage() {
 
       {/* Main Studio Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Workspace Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
-          <div className="flex items-center gap-3">
-            <h1 className="text-base font-semibold tracking-tight text-slate-50">
+        {/* Top Workspace Command Header */}
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-6 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="hidden truncate font-mono text-xs text-[var(--text-muted)] sm:inline">
+              {activeProject?.name || "Default Workspace"}
+            </span>
+            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:inline" />
+            <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
               {activeMeta.label}
             </h1>
-            <span className="hidden text-xs text-slate-500 sm:inline">
-              {activeMeta.subtitle}
+            <span className="hidden truncate text-xs text-[var(--text-secondary)] xl:inline">
+              &bull; {activeMeta.subtitle}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            {activeProject && (
-              <span className="hidden rounded-full border border-white/10 bg-[#0D121F] px-2.5 py-0.5 font-mono text-[11px] text-slate-300 md:inline">
-                {activeProject.name}
-              </span>
-            )}
+          <div className="flex items-center gap-2.5">
+            {/* Command Search (Ctrl+K) Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setCmdQuery("");
+                setCmdOpen(true);
+              }}
+              className="hidden items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] shadow-sm transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:inline-flex"
+            >
+              <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <span>Command Search...</span>
+              <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                Ctrl K
+              </kbd>
+            </button>
+
             {pinnedItems.length > 0 && (
               <button
+                type="button"
                 onClick={() => setActiveWs("pulse")}
-                className="rounded-full border border-sky-400/25 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[11px] text-sky-300"
+                className="rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-primary)]"
               >
                 {pinnedItems.length} pinned
               </button>
             )}
-            <div className="flex items-center gap-1.5 font-mono text-xs text-slate-400">
+
+            {/* Live Backend / Supabase Sync Pill */}
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
               <span
                 className={`h-2 w-2 rounded-full ${
                   backendOnline === true
-                    ? "bg-emerald-400"
+                    ? "bg-emerald-500"
                     : backendOnline === false
                     ? "bg-rose-500"
                     : "bg-amber-400"
                 }`}
               />
-              <span>
+              <span className="hidden sm:inline">
                 {backendOnline === true
-                  ? "OpenRouter + DuckDB Online"
+                  ? metadataMode === "supabase"
+                    ? "Supabase Synced"
+                    : "DuckDB Online"
                   : backendOnline === false
                   ? "Backend Offline (:8000)"
-                  : "Connecting..."}
+                  : "Syncing..."}
               </span>
             </div>
+
+            <ThemeToggle />
           </div>
         </header>
 
@@ -477,7 +605,7 @@ export default function StudioWorkbenchPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
               {activeWs === "overview" && (
                 <ProjectOverviewWorkspace
@@ -783,6 +911,78 @@ export default function StudioWorkbenchPage() {
                 >
                   Done
                 </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Command Search Palette (Ctrl+K) */}
+      <AnimatePresence>
+        {cmdOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setCmdOpen(false)}
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-20 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: -8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="vektor-card w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
+            >
+              <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3">
+                <Search className="h-4 w-4 text-[var(--accent-primary)]" />
+                <input
+                  autoFocus
+                  value={cmdQuery}
+                  onChange={(e) => setCmdQuery(e.target.value)}
+                  placeholder="Jump to module, project, theme, or action..."
+                  className="w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setCmdOpen(false)}
+                  className="rounded px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  ESC
+                </button>
+              </div>
+
+              <div className="max-h-80 space-y-1 overflow-y-auto p-2">
+                {commandActions.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-[var(--text-muted)]">
+                    No matching commands found.
+                  </div>
+                ) : (
+                  commandActions.map((act) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={act.run}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[var(--bg-elevated)]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="shrink-0">{act.icon}</span>
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-medium text-[var(--text-primary)]">
+                            {act.label}
+                          </div>
+                          <div className="truncate text-[11px] text-[var(--text-muted)]">
+                            {act.hint}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                        {act.group}
+                      </span>
+                    </button>
+                  ))
+                )}
               </div>
             </motion.div>
           </motion.div>

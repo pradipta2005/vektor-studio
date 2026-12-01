@@ -24,6 +24,7 @@ import {
   type OverviewDatasetRow,
   type ProjectOverviewResponse,
 } from "@/lib/api";
+import { SkeletonShimmerBar, WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 
 export type StudioWorkspaceTarget =
   | "overview"
@@ -254,11 +255,7 @@ export function ProjectOverviewWorkspace({
           </div>
 
           {loading ? (
-            <div className="space-y-2">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-16 animate-pulse rounded-lg bg-white/[0.04]" />
-              ))}
-            </div>
+            <WorkspaceSkeleton rows={3} />
           ) : (overview?.conversations?.length || 0) === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-white/10 py-8 text-center">
               <Sparkles className="mb-2 h-5 w-5 text-slate-500" />
@@ -320,11 +317,7 @@ export function ProjectOverviewWorkspace({
           </div>
 
           {loading ? (
-            <div className="space-y-2">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-16 animate-pulse rounded-lg bg-white/[0.04]" />
-              ))}
-            </div>
+            <WorkspaceSkeleton rows={3} />
           ) : (overview?.dashboards?.length || 0) === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-white/10 py-8 text-center">
               <BarChart3 className="mb-2 h-5 w-5 text-slate-500" />
@@ -388,7 +381,7 @@ export function ProjectOverviewWorkspace({
         </div>
 
         {loading ? (
-          <div className="h-24 animate-pulse rounded-lg bg-white/[0.04]" />
+          <SkeletonShimmerBar className="h-24 w-full" />
         ) : (overview?.datasets?.length || 0) === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-white/10 py-8 text-center">
             <Database className="mb-2 h-5 w-5 text-slate-500" />

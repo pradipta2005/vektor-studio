@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VektorLogo } from "@/components/ui/VektorLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export interface DockNavItem {
   id: string;
@@ -24,16 +25,17 @@ export function TopGlassNavbar({
 }) {
   const navLinks: DockNavItem[] = [
     { id: "capabilities", label: "Capabilities", href: "/#capabilities" },
+    { id: "pipeline", label: "Medallion Flow", href: "/#pipeline" },
     { id: "architecture", label: "Architecture", href: "/#architecture" },
     { id: "guide", label: "Interactive Guide", href: "/guide" },
   ];
 
   return (
     <header className="fixed inset-x-0 top-4 z-50 mx-auto max-w-6xl px-4">
-      <div className="glass-surface flex items-center justify-between rounded-2xl px-4 py-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+      <div className="glass-surface flex items-center justify-between rounded-2xl px-4 py-2.5">
         <Link href="/" className="flex items-center gap-2.5">
           <VektorLogo className="h-7 w-7" />
-          <span className="text-sm font-bold tracking-tight text-slate-50">
+          <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
             Vektor Studio
           </span>
         </Link>
@@ -48,14 +50,16 @@ export function TopGlassNavbar({
                 onClick={() => onSelectSection?.(item.id)}
                 className={cn(
                   "relative rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors",
-                  isActive ? "text-slate-50" : "text-slate-400 hover:text-slate-100"
+                  isActive
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {isActive && (
                   <motion.span
                     layoutId="top-nav-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-lg border border-sky-400/25 bg-sky-400/10"
+                    className="absolute inset-0 rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -64,10 +68,11 @@ export function TopGlassNavbar({
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
+            className="hidden rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:inline-flex"
           >
             Sign In
           </Link>
@@ -104,14 +109,16 @@ export function StudioDockSidebar({
             onClick={() => onSelect(item.id)}
             className={cn(
               "relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors",
-              isActive ? "text-sky-300" : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-100"
+              isActive
+                ? "text-[var(--accent-primary)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             )}
           >
             {isActive && (
               <motion.span
                 layoutId="studio-sidebar-pill"
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                className="absolute inset-0 rounded-lg border border-sky-400/30 bg-sky-400/10"
+                className="absolute inset-0 rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10"
               />
             )}
             <span className="relative z-10 shrink-0">{item.icon}</span>

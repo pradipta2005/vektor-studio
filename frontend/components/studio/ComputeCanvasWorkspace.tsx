@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { PlotlyChart } from "@/components/ui/PlotlyChart";
+import { SkeletonShimmerBar } from "@/components/ui/WorkspaceSkeleton";
 
 type CellLang = "Python" | "SQL" | "Markdown" | "AI Prompt";
 
@@ -523,6 +524,14 @@ export function ComputeCanvasWorkspace({
                 />
               )}
             </div>
+
+            {/* Running Shimmer Output */}
+            {runningId === cell.id && (
+              <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5">
+                <SkeletonShimmerBar className="h-4 w-1/3" />
+                <SkeletonShimmerBar className="h-20 w-full" />
+              </div>
+            )}
 
             {/* Attached Output */}
             {cell.result && (

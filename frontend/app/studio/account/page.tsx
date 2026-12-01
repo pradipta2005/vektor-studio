@@ -3,14 +3,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import {
   ArrowLeft,
   Building2,
   Check,
   Cpu,
   LogOut,
+  Monitor,
+  Moon,
   Save,
   ShieldCheck,
+  Sun,
   UploadCloud,
   User,
 } from "lucide-react";
@@ -19,6 +23,7 @@ import { createBrowserSupabase } from "@/lib/supabase/client";
 import { useProject } from "@/context/ProjectContext";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { VektorLogo } from "@/components/ui/VektorLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const MONOGRAM_COLORS = [
   { id: "monogram:#38BDF8", label: "Cyber Cyan", hex: "#38BDF8" },
@@ -70,6 +75,12 @@ async function resizeImageToDataUrl(file: File): Promise<string> {
 export default function AccountProfilePage() {
   const router = useRouter();
   const { projects, activeProject } = useProject();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [email, setEmail] = useState("local-dev@vektor.studio");
   const [userId, setUserId] = useState("local-dev-user");
@@ -200,16 +211,16 @@ export default function AccountProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#06080F] text-[#F8FAFC]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Top Bar */}
-      <header className="border-b border-white/[0.08] bg-[#06080F]/90 backdrop-blur">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
             <Link
               href="/studio"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0D121F] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400/40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]/40"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-sky-400" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               Back to Workbench
             </Link>
             <div className="flex items-center gap-2">
@@ -218,49 +229,93 @@ export default function AccountProfilePage() {
             </div>
           </div>
 
-          <button
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign Out
-          </button>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <button
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-500 hover:bg-rose-500/20 dark:text-rose-300"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         {/* Read-only Active Compute Engine Card */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-400/25 bg-[#0D121F] p-5">
+        <div className="vektor-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
           <div className="flex items-start gap-3.5">
-            <div className="rounded-xl border border-sky-400/30 bg-sky-400/10 p-2.5 text-sky-400">
+            <div className="rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 p-2.5 text-[var(--accent-primary)]">
               <Cpu className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Active Compute Engine
               </div>
-              <div className="mt-0.5 text-sm font-bold text-slate-50">
+              <div className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
                 Vektor Smart Router (OpenRouter Auto-Optimized)
               </div>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Server-managed low-latency routing across OpenRouter &amp; Gemini tiers with automatic
                 failover. Zero manual API keys required.
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono text-xs text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-600 dark:text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             Active &bull; Zero-Config
           </span>
         </div>
 
+        {/* Interface Theme Preference Selector */}
+        <div className="vektor-card rounded-2xl p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Interface Theme
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Choose between Obsidian Dark, Alabaster Daylight, or follow your operating system preference.
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "dark", label: "Obsidian Dark", icon: Moon },
+                  { id: "light", label: "Alabaster Light", icon: Sun },
+                  { id: "system", label: "System Default", icon: Monitor },
+                ] as const
+              ).map((opt) => {
+                const Icon = opt.icon;
+                const active = mounted && theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTheme(opt.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
+                      active
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)] shadow-sm"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Avatar & Workspace Summary Column */}
-          <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0D121F] p-6">
+          <div className="vektor-card space-y-4 rounded-2xl p-6">
             <div className="flex flex-col items-center text-center">
               {isMonogram ? (
                 <div
-                  className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-white/15 font-mono text-2xl font-bold text-[#06080F] shadow-lg"
+                  className="preserve-white flex h-24 w-24 items-center justify-center rounded-full border-2 border-[var(--border-strong)] font-mono text-2xl font-bold text-[#05070E] shadow-lg"
                   style={{ backgroundColor: monogramHex }}
                 >
                   {initials}
@@ -270,23 +325,25 @@ export default function AccountProfilePage() {
                 <img
                   src={avatarUrl}
                   alt={fullName || "User avatar"}
-                  className="h-24 w-24 rounded-full border-2 border-sky-400/40 object-cover"
+                  className="h-24 w-24 rounded-full border-2 border-[var(--accent-primary)]/40 object-cover"
                 />
               )}
-              <h2 className="mt-3 text-base font-bold text-slate-100">
+              <h2 className="mt-3 text-base font-bold text-[var(--text-primary)]">
                 {fullName || "Vektor Analyst"}
               </h2>
-              <p className="font-mono text-xs text-slate-400">{email}</p>
+              <p className="font-mono text-xs text-[var(--text-secondary)]">{email}</p>
               {roleTitle && (
-                <p className="mt-1 text-xs text-sky-400">
+                <p className="mt-1 text-xs text-[var(--accent-primary)]">
                   {roleTitle}
                   {organization ? ` @ ${organization}` : ""}
                 </p>
               )}
             </div>
 
-            <div className="border-t border-white/[0.08] pt-4">
-              <div className="mb-2 text-xs font-semibold text-slate-300">Choose Monogram Color</div>
+            <div className="border-t border-[var(--border-subtle)] pt-4">
+              <div className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
+                Choose Monogram Color
+              </div>
               <div className="flex flex-wrap gap-2">
                 {MONOGRAM_COLORS.map((c) => (
                   <button
@@ -295,15 +352,17 @@ export default function AccountProfilePage() {
                     onClick={() => setAvatarUrl(c.id)}
                     title={c.label}
                     className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
-                      avatarUrl === c.id ? "border-white scale-110" : "border-transparent"
+                      avatarUrl === c.id
+                        ? "scale-110 border-[var(--text-primary)]"
+                        : "border-transparent"
                     }`}
                     style={{ backgroundColor: c.hex }}
                   />
                 ))}
               </div>
 
-              <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#06080F] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40">
-                <UploadCloud className="h-3.5 w-3.5 text-sky-400" />
+              <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]/50">
+                <UploadCloud className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                 {uploadingAvatar ? "Uploading..." : "Upload Custom Avatar"}
                 <input
                   type="file"
@@ -314,18 +373,20 @@ export default function AccountProfilePage() {
               </label>
             </div>
 
-            <div className="space-y-1.5 rounded-xl border border-white/[0.06] bg-[#06080F] p-3 font-mono text-[11px] text-slate-400">
+            <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 font-mono text-[11px] text-[var(--text-secondary)]">
               <div className="flex items-center justify-between">
                 <span>Projects</span>
-                <span className="text-slate-200">{projects.length}</span>
+                <span className="text-[var(--text-primary)]">{projects.length}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Active Workspace</span>
-                <span className="truncate pl-2 text-sky-300">{activeProject?.name || "Default"}</span>
+                <span className="truncate pl-2 text-[var(--accent-primary)]">
+                  {activeProject?.name || "Default"}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Tenant Security</span>
-                <span className="inline-flex items-center gap-1 text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                   <ShieldCheck className="h-3 w-3" /> RLS Isolated
                 </span>
               </div>
@@ -335,11 +396,11 @@ export default function AccountProfilePage() {
           {/* Profile Update Form */}
           <form
             onSubmit={handleSave}
-            className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0D121F] p-6 lg:col-span-2"
+            className="vektor-card space-y-4 rounded-2xl p-6 lg:col-span-2"
           >
-            <div className="border-b border-white/[0.08] pb-3">
-              <h3 className="text-sm font-semibold text-slate-100">Profile Details</h3>
-              <p className="mt-0.5 text-xs text-slate-400">
+            <div className="border-b border-[var(--border-subtle)] pb-3">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">Profile Details</h3>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                 {loading
                   ? "Loading account settings..."
                   : "Synced cleanly with Vektor PostgreSQL & Supabase Auth metadata."}
@@ -348,57 +409,59 @@ export default function AccountProfilePage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                  <User className="h-3.5 w-3.5 text-sky-400" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                  <User className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                   Full Name
                 </label>
                 <input
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Pradipta Sahoo"
-                  className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Role / Job Title
                 </label>
                 <input
                   value={roleTitle}
                   onChange={(e) => setRoleTitle(e.target.value)}
                   placeholder="Lead Data Architect"
-                  className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                <Building2 className="h-3.5 w-3.5 text-sky-400" />
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <Building2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                 Organization
               </label>
               <input
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
                 placeholder="Acme Analytics Inc."
-                className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">Bio</label>
+              <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                Bio
+              </label>
               <textarea
                 rows={4}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Building autonomous lakehouse workflows, executive BI dashboards, and predictive ML models..."
-                className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             {toast && (
-              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-300">
                 <Check className="h-3.5 w-3.5" />
                 {toast}
               </div>

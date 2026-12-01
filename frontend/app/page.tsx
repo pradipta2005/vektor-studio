@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTheme } from "next-themes";
 import {
   Activity,
   ArrowRight,
@@ -23,10 +24,13 @@ import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { VektorLogo } from "@/components/ui/VektorLogo";
+import { MedallionPipelineVisualizer } from "@/components/landing/MedallionPipelineVisualizer";
 
 type PreviewTab = "lakehouse" | "copilot" | "pulse";
 
 export default function LandingPage() {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme !== "light";
   const [mousePos, setMousePos] = useState({ x: 50, y: 20 });
   const [activeTab, setActiveTab] = useState<PreviewTab>("lakehouse");
 
@@ -38,19 +42,21 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#06080F] text-[#F8FAFC]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <TopGlassNavbar />
 
-      {/* Interactive Kinetic Hero */}
+      {/* Editorial Kinetic Hero */}
       <section
         onMouseMove={handleHeroMouse}
-        className="dot-grid relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28"
+        className="dot-grid relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-24"
       >
-        {/* Mouse-reactive ambient aurora glow */}
+        {/* Theme-adaptive radial ambient spotlight */}
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-500"
           style={{
-            background: `radial-gradient(640px circle at ${mousePos.x}% ${mousePos.y}%, rgba(56, 189, 248, 0.14), transparent 55%), radial-gradient(480px circle at ${100 - mousePos.x}% ${mousePos.y + 15}%, rgba(245, 158, 11, 0.08), transparent 55%)`,
+            background: isDark
+              ? `radial-gradient(680px circle at ${mousePos.x}% ${mousePos.y}%, rgba(56, 189, 248, 0.14), transparent 55%), radial-gradient(500px circle at ${100 - mousePos.x}% ${mousePos.y + 16}%, rgba(129, 140, 248, 0.10), transparent 55%)`
+              : `radial-gradient(680px circle at ${mousePos.x}% ${mousePos.y}%, rgba(2, 132, 199, 0.10), transparent 58%), radial-gradient(520px circle at ${100 - mousePos.x}% ${mousePos.y + 16}%, rgba(79, 70, 229, 0.08), transparent 58%)`,
           }}
         />
 
@@ -58,26 +64,26 @@ export default function LandingPage() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto max-w-3xl text-center"
           >
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1 text-xs font-medium text-sky-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              DuckDB Medallion Lakehouse &bull; LangGraph ReAct Engine
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-3.5 py-1 text-xs font-medium text-[var(--accent-primary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              DuckDB Medallion Lakehouse &bull; Supabase Cloud &bull; LangGraph AI
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-slate-50 sm:text-6xl sm:leading-[1.08]">
+            <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]">
               Where Raw Data{" "}
-              <span className="bg-gradient-to-r from-[#38BDF8] via-sky-200 to-[#F59E0B] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#0284C7] via-[#4F46E5] to-[#F59E0B] bg-clip-text text-transparent dark:from-[#38BDF8] dark:via-[#818CF8] dark:to-[#FBBF24]">
                 Thinks, Cleans &amp; Visualizes
               </span>{" "}
               Itself
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
-              Ingest messy CSV, JSON, Parquet, or Excel files into isolated DuckDB workspaces,
-              automate Bronze → Silver → Gold cleansing, query with a zero-hallucination AI Co-Pilot,
-              and ship interactive BI boards in minutes.
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+              Ingest CSV, JSON, Parquet, or Excel into project-isolated DuckDB workspaces backed by
+              Supabase persistence, automate Bronze → Silver → Gold transforms, and ship executive BI
+              boards in minutes.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
@@ -89,35 +95,35 @@ export default function LandingPage() {
               </Link>
               <Link href="/guide">
                 <MagneticButton variant="secondary" className="px-6 py-3 text-sm">
-                  <BookOpen className="h-4 w-4 text-sky-400" />
+                  <BookOpen className="h-4 w-4 text-[var(--accent-primary)]" />
                   Explore Interactive Guide
                 </MagneticButton>
               </Link>
             </div>
           </motion.div>
 
-          {/* Interactive Live Bento Preview Widget */}
+          {/* Interactive Live Studio Preview Stage */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto mt-14 max-w-5xl"
           >
-            <div className="glass-surface overflow-hidden rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3">
+            <div className="glass-surface overflow-hidden rounded-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
-                  <span className="ml-2 font-mono text-xs text-slate-400">
-                    vektor-studio / live-preview
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/75" />
+                  <span className="ml-2 font-mono text-xs text-[var(--text-muted)]">
+                    vektor-studio / live-preview-stage
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#06080F]/70 p-1">
+                <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
                   {(
                     [
-                      { id: "lakehouse", label: "Medallion Lakehouse" },
+                      { id: "lakehouse", label: "Medallion Lineage" },
                       { id: "copilot", label: "AI Co-Pilot" },
                       { id: "pulse", label: "Live Pulse BI" },
                     ] as const
@@ -126,16 +132,19 @@ export default function LandingPage() {
                     return (
                       <button
                         key={tab.id}
+                        type="button"
                         onClick={() => setActiveTab(tab.id)}
                         className={`relative rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                          isAct ? "text-slate-50" : "text-slate-400 hover:text-slate-200"
+                          isAct
+                            ? "text-[var(--text-primary)]"
+                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         {isAct && (
                           <motion.span
                             layoutId="hero-preview-pill"
-                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                            className="absolute inset-0 rounded-md border border-sky-400/30 bg-sky-400/15"
+                            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                            className="absolute inset-0 rounded-md border border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/12"
                           />
                         )}
                         <span className="relative z-10">{tab.label}</span>
@@ -145,7 +154,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="min-h-[260px] p-6">
+              <div className="min-h-[268px] p-6">
                 <AnimatePresence mode="wait">
                   {activeTab === "lakehouse" && (
                     <motion.div
@@ -153,27 +162,27 @@ export default function LandingPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       className="grid gap-4 md:grid-cols-3"
                     >
                       {[
                         {
                           stage: "BRONZE",
-                          color: "border-amber-500/40 text-amber-400",
+                          color: "border-amber-500/40 text-amber-500 dark:text-amber-400",
                           table: "bronze.enterprise_orders_raw",
                           rows: 720,
-                          note: "Immutable raw ingestion + timestamps",
+                          note: "Immutable Storage backup + DuckDB ingest",
                         },
                         {
                           stage: "SILVER",
-                          color: "border-sky-400/40 text-sky-400",
+                          color: "border-sky-500/40 text-sky-600 dark:text-sky-400",
                           table: "silver.enterprise_orders_clean",
                           rows: 720,
                           note: "Nulls imputed • IQR outliers flagged (99.8%)",
                         },
                         {
                           stage: "GOLD",
-                          color: "border-emerald-400/40 text-emerald-400",
+                          color: "border-indigo-500/40 text-indigo-600 dark:text-indigo-400",
                           table: "gold.enterprise_regional_kpis",
                           rows: 12,
                           note: "Star-schema KPI mart ready for BI",
@@ -181,21 +190,23 @@ export default function LandingPage() {
                       ].map((item) => (
                         <div
                           key={item.stage}
-                          className="rounded-xl border border-white/[0.08] bg-[#06080F]/80 p-4"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
                         >
                           <span
                             className={`inline-block rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${item.color}`}
                           >
                             {item.stage}
                           </span>
-                          <p className="mt-3 font-mono text-xs font-medium text-slate-200">
+                          <p className="mt-3 font-mono text-xs font-medium text-[var(--text-primary)]">
                             {item.table}
                           </p>
-                          <p className="mt-2 font-mono text-2xl font-bold text-slate-50">
+                          <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-primary)]">
                             <AnimatedCounter value={item.rows} />{" "}
-                            <span className="text-xs font-normal text-slate-500">rows</span>
+                            <span className="text-xs font-normal text-[var(--text-muted)]">
+                              rows
+                            </span>
                           </p>
-                          <p className="mt-2 text-xs text-slate-400">{item.note}</p>
+                          <p className="mt-2 text-xs text-[var(--text-secondary)]">{item.note}</p>
                         </div>
                       ))}
                     </motion.div>
@@ -207,46 +218,50 @@ export default function LandingPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       className="grid gap-4 md:grid-cols-2"
                     >
-                      <div className="rounded-xl border border-white/[0.08] bg-[#06080F]/85 p-4">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-sky-400">
+                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-primary)]">
                           <Terminal className="h-3.5 w-3.5" />
                           Verified DuckDB SQL + AST Python
                         </div>
-                        <pre className="mt-3 overflow-x-auto font-mono text-xs leading-relaxed text-slate-300">
+                        <pre className="mt-3 overflow-x-auto font-mono text-xs leading-relaxed text-[var(--text-secondary)]">
 {`SELECT Region, ROUND(SUM(Sales), 2) AS revenue,
        ROUND(SUM(Profit), 2) AS profit
 FROM silver.enterprise_orders_clean
 GROUP BY Region ORDER BY revenue DESC;`}
                         </pre>
-                        <div className="mt-3 flex items-center gap-2 text-[11px] text-emerald-400">
+                        <div className="mt-3 flex items-center gap-2 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                           <ShieldCheck className="h-3.5 w-3.5" />
                           AST Guardrail Passed &bull; Zero Hallucination Verified
                         </div>
                       </div>
-                      <div className="rounded-xl border border-white/[0.08] bg-[#06080F]/85 p-4">
-                        <div className="text-xs font-semibold text-slate-300">
+                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+                        <div className="text-xs font-semibold text-[var(--text-primary)]">
                           Executive Brief Output
                         </div>
                         <div className="mt-3 grid grid-cols-2 gap-3">
-                          <div className="rounded-lg border border-white/[0.06] bg-[#0D121F] p-3">
-                            <div className="text-[10px] uppercase text-slate-400">Top Region</div>
-                            <div className="mt-1 font-mono text-lg font-bold text-slate-50">
+                          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                            <div className="text-[10px] uppercase text-[var(--text-muted)]">
+                              Top Region
+                            </div>
+                            <div className="mt-1 font-mono text-lg font-bold text-[var(--text-primary)]">
                               North America
                             </div>
                           </div>
-                          <div className="rounded-lg border border-white/[0.06] bg-[#0D121F] p-3">
-                            <div className="text-[10px] uppercase text-slate-400">Net Margin</div>
-                            <div className="mt-1 font-mono text-lg font-bold text-emerald-400">
+                          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                            <div className="text-[10px] uppercase text-[var(--text-muted)]">
+                              Net Margin
+                            </div>
+                            <div className="mt-1 font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
                               18.9%
                             </div>
                           </div>
                         </div>
-                        <p className="mt-3 text-xs leading-relaxed text-slate-400">
-                          North America contributes 41.2% of total net sales. Outliers flagged in
-                          high-discount orders can be pinned to Live Pulse in one click.
+                        <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          Every Co-Pilot thread persists cleanly inside Supabase PostgreSQL so you can
+                          resume prior queries and pinned visuals on return.
                         </p>
                       </div>
                     </motion.div>
@@ -258,12 +273,14 @@ GROUP BY Region ORDER BY revenue DESC;`}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       className="space-y-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#06080F]/80 px-4 py-2 text-xs text-slate-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-xs text-[var(--text-secondary)]">
                         <span>Global Slicers: Region = All &bull; Category = Cloud Hardware, Software</span>
-                        <span className="font-mono text-sky-400">12 Chart Types Live</span>
+                        <span className="font-mono font-semibold text-[var(--accent-primary)]">
+                          12 Theme-Reactive Plotly Charts
+                        </span>
                       </div>
                       <div className="grid gap-3 md:grid-cols-4">
                         {[
@@ -274,12 +291,12 @@ GROUP BY Region ORDER BY revenue DESC;`}
                         ].map((k) => (
                           <div
                             key={k.label}
-                            className="rounded-xl border border-white/[0.08] bg-[#06080F]/80 p-3.5"
+                            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5"
                           >
-                            <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                            <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                               {k.label}
                             </div>
-                            <div className="mt-1 font-mono text-xl font-bold text-slate-50">
+                            <div className="mt-1 font-mono text-xl font-bold text-[var(--text-primary)]">
                               <AnimatedCounter
                                 value={k.val}
                                 prefix={k.prefix}
@@ -299,13 +316,16 @@ GROUP BY Region ORDER BY revenue DESC;`}
         </div>
       </section>
 
+      {/* Animated Medallion Data-Flow Visualizer + Industry Blueprints */}
+      <MedallionPipelineVisualizer />
+
       {/* Asymmetric Bento Feature Grid */}
       <section id="capabilities" className="mx-auto max-w-6xl px-6 py-20">
         <div className="mb-12 max-w-2xl">
-          <span className="font-mono text-xs uppercase tracking-widest text-sky-400">
-            6 Integrated Workspaces
+          <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
+            7 Integrated Modules
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-50 sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             Everything from raw ingestion to AutoML in one cohesive OS.
           </h2>
         </div>
@@ -314,15 +334,17 @@ GROUP BY Region ORDER BY revenue DESC;`}
           <StaggerItem className="md:col-span-3">
             <SpotlightCard className="h-full p-6">
               <div className="flex items-center justify-between">
-                <div className="rounded-lg border border-amber-400/25 bg-amber-400/10 p-2.5 text-amber-400">
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-amber-600 dark:text-amber-400">
                   <Database className="h-5 w-5" />
                 </div>
-                <span className="font-mono text-[11px] text-slate-500">Bronze → Silver → Gold</span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Bronze → Silver → Gold + Custom
+                </span>
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-50">Data Vault</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                Multi-format ingestion (CSV, JSON, Parquet, Excel) into isolated per-tenant DuckDB
-                schemas with automated deduplication, imputation, IQR outlier flagging, and column lineage.
+              <h3 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">Data Vault</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Multi-format ingestion into isolated per-project DuckDB schemas backed by Supabase
+                Storage re-hydration, smart recommended transforms, and cascading lineage deletion.
               </p>
             </SpotlightCard>
           </StaggerItem>
@@ -330,54 +352,64 @@ GROUP BY Region ORDER BY revenue DESC;`}
           <StaggerItem className="md:col-span-3">
             <SpotlightCard className="h-full p-6">
               <div className="flex items-center justify-between">
-                <div className="rounded-lg border border-sky-400/25 bg-sky-400/10 p-2.5 text-sky-400">
+                <div className="rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 p-2.5 text-[var(--accent-primary)]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="font-mono text-[11px] text-slate-500">LangGraph ReAct</span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Persistent Co-Pilot
+                </span>
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-50">Vektor Co-Pilot</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              <h3 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">
+                Vektor Co-Pilot
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 Conversational analyst equipped with DuckDB Text-to-SQL and an AST-guarded Python
-                REPL. Inspect every executed query, self-correcting trace, and pin charts in one click.
+                REPL. Resume any conversation with its full KPI, SQL, and Plotly trace history.
               </p>
             </SpotlightCard>
           </StaggerItem>
 
           <StaggerItem className="md:col-span-2">
             <SpotlightCard className="h-full p-6">
-              <div className="w-fit rounded-lg border border-sky-400/25 bg-sky-400/10 p-2.5 text-sky-400">
+              <div className="w-fit rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 p-2.5 text-[var(--accent-primary)]">
                 <Code2 className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-slate-50">Compute Canvas</h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Hex-style polyglot notebook mixing Python, SQL, Markdown, and AI Prompt cells with
-                shared kernel variables and `.ipynb` / `.py` export.
+              <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
+                Compute Canvas
+              </h3>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                Polyglot notebook mixing Python, SQL, Markdown, and AI cells with shared kernel state,
+                Supabase save/load, and `.ipynb` / `.py` export.
               </p>
             </SpotlightCard>
           </StaggerItem>
 
           <StaggerItem className="md:col-span-2">
             <SpotlightCard className="h-full p-6">
-              <div className="w-fit rounded-lg border border-emerald-400/25 bg-emerald-400/10 p-2.5 text-emerald-400">
+              <div className="w-fit rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-emerald-600 dark:text-emerald-400">
                 <BarChart3 className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-slate-50">Live Pulse BI</h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Self-service BI studio with global slicers, custom KPI builders, 12 interactive Plotly
-                visual types, and one-click starter boards.
+              <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
+                Live Pulse BI
+              </h3>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                Self-service BI studio with global slicers, custom KPI builders, 12 theme-reactive
+                Plotly visual types, and persistent dashboards.
               </p>
             </SpotlightCard>
           </StaggerItem>
 
           <StaggerItem className="md:col-span-2">
             <SpotlightCard className="h-full p-6">
-              <div className="w-fit rounded-lg border border-amber-400/25 bg-amber-400/10 p-2.5 text-amber-400">
+              <div className="w-fit rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-indigo-600 dark:text-indigo-400">
                 <FlaskConical className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-slate-50">Model Foundry</h3>
-              <p className="mt-2 text-sm text-slate-400">
+              <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
+                Model Foundry
+              </h3>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
                 Automated Scikit-learn regression &amp; classification training, feature importance
-                drivers, and persistent experiment tracking.
+                drivers, and Supabase-persisted experiment tracking.
               </p>
             </SpotlightCard>
           </StaggerItem>
@@ -387,15 +419,15 @@ GROUP BY Region ORDER BY revenue DESC;`}
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div className="max-w-2xl">
                   <div className="flex items-center gap-2.5">
-                    <GitBranch className="h-5 w-5 text-sky-400" />
-                    <h3 className="text-lg font-semibold text-slate-50">Flow Engine</h3>
-                    <span className="rounded-md border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                    <GitBranch className="h-5 w-5 text-[var(--accent-primary)]" />
+                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">Flow Engine</h3>
+                    <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-300">
                       Visual DAG Orchestrator
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-slate-400">
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
                     Chain Bronze verification, Silver cleansing, Gold SQL materialization, and
-                    automated anomaly threshold alerts with full DuckDB run logs.
+                    automated anomaly threshold alerts with full DuckDB &amp; Supabase run logs.
                   </p>
                 </div>
                 <Link href="/studio">
@@ -411,20 +443,23 @@ GROUP BY Region ORDER BY revenue DESC;`}
       </section>
 
       {/* Architecture Overview */}
-      <section id="architecture" className="border-t border-white/[0.08] bg-[#090D16]/70 py-20">
+      <section
+        id="architecture"
+        className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-20"
+      >
         <div className="mx-auto max-w-6xl px-6">
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <div>
-              <span className="font-mono text-xs uppercase tracking-widest text-sky-400">
+              <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
                 Multi-Tenant Security &amp; Isolation
               </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-50">
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
                 Built for deterministic analytics, never LLM guesswork.
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-slate-400">
-                Every user session operates inside an isolated DuckDB workspace paired with
-                Row-Level Security in Supabase PostgreSQL. All AI-generated Python runs through static
-                AST parsing to block filesystem, OS, and network escapes.
+              <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Every user project operates inside an isolated DuckDB workspace paired with
+                Row-Level Security in Supabase PostgreSQL and encrypted Storage buckets. All
+                AI-generated Python passes static AST verification first.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/studio">
@@ -442,31 +477,33 @@ GROUP BY Region ORDER BY revenue DESC;`}
             <div className="space-y-3">
               {[
                 {
-                  icon: <Layers className="h-4 w-4 text-amber-400" />,
-                  title: "Per-Tenant DuckDB Lakehouse",
-                  desc: "Isolated workspace files with Bronze, Silver, Gold, and Meta schemas.",
+                  icon: <Layers className="h-4 w-4 text-amber-500" />,
+                  title: "Per-Project DuckDB + Storage Hydration",
+                  desc: "Automatic cold-restart recovery re-ingests Bronze CSVs and replays Silver/Gold chains.",
                 },
                 {
-                  icon: <ShieldCheck className="h-4 w-4 text-emerald-400" />,
+                  icon: <ShieldCheck className="h-4 w-4 text-emerald-500" />,
                   title: "Static AST Python Sandbox",
                   desc: "Blocks os, sys, subprocess, open(), eval(), and dunder escapes before execution.",
                 },
                 {
-                  icon: <Activity className="h-4 w-4 text-sky-400" />,
+                  icon: <Activity className="h-4 w-4 text-[var(--accent-primary)]" />,
                   title: "Vektor Smart Model Router",
-                  desc: "Zero-config low-latency OpenRouter & Gemini model routing managed automatically on the backend.",
+                  desc: "Automatic low-latency OpenRouter & Gemini routing configured securely server-side.",
                 },
               ].map((item) => (
                 <div
                   key={item.title}
                   className="glass-surface flex items-start gap-3.5 rounded-xl p-4"
                 >
-                  <div className="mt-0.5 rounded-lg border border-white/[0.08] bg-[#06080F] p-2">
+                  <div className="mt-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2">
                     {item.icon}
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-100">{item.title}</h4>
-                    <p className="mt-1 text-xs text-slate-400">{item.desc}</p>
+                    <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                      {item.title}
+                    </h4>
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -475,21 +512,21 @@ GROUP BY Region ORDER BY revenue DESC;`}
         </div>
       </section>
 
-      <footer className="border-t border-white/[0.08] py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-slate-500">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             <VektorLogo className="h-5 w-5" />
-            <span className="font-semibold text-slate-300">Vektor Studio</span>
+            <span className="font-semibold text-[var(--text-primary)]">Vektor Studio</span>
             <span>&bull; Autonomous Data &amp; Intelligence Workbench</span>
           </div>
           <div className="flex items-center gap-5">
-            <Link href="/guide" className="hover:text-slate-200">
+            <Link href="/guide" className="hover:text-[var(--text-primary)]">
               Interactive Guide
             </Link>
-            <Link href="/login" className="hover:text-slate-200">
+            <Link href="/login" className="hover:text-[var(--text-primary)]">
               Sign In
             </Link>
-            <Link href="/studio" className="text-sky-400 hover:text-sky-300">
+            <Link href="/studio" className="font-semibold text-[var(--accent-primary)] hover:underline">
               Open Workbench
             </Link>
           </div>

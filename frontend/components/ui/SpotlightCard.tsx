@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -9,14 +10,21 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function SpotlightCard({
-  spotlightColor = "rgba(56, 189, 248, 0.16)",
+  spotlightColor,
   className,
   children,
   ...props
 }: SpotlightCardProps) {
+  const { resolvedTheme } = useTheme();
   const cardRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
   const [opacity, setOpacity] = useState(0);
+
+  const resolvedSpotlight =
+    spotlightColor ||
+    (resolvedTheme === "light"
+      ? "rgba(2, 132, 199, 0.08)"
+      : "rgba(56, 189, 248, 0.16)");
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -31,7 +39,7 @@ export function SpotlightCard({
       onMouseEnter={() => setOpacity(1)}
       onMouseLeave={() => setOpacity(0)}
       className={cn(
-        "relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0D121F]/90 transition-colors duration-200 hover:border-sky-400/30",
+        "vektor-card relative overflow-hidden rounded-xl transition-all duration-200 hover:border-[var(--accent-primary)]/40",
         className
       )}
       {...props}
@@ -40,7 +48,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity,
-          background: `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 65%)`,
+          background: `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, ${resolvedSpotlight}, transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>

@@ -33,6 +33,7 @@ import {
   type WorkflowRunResponse,
 } from "@/lib/api";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 
 interface BuilderStepCard {
   id: string;
@@ -718,6 +719,17 @@ export function FlowEngineWorkspace({
           </div>
         </div>
       </div>
+
+      {/* Running Shimmer Execution Indicator */}
+      {running && (
+        <div className="vektor-card space-y-2.5 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+            <GitBranch className="h-3.5 w-3.5 animate-pulse" />
+            Executing Medallion DAG pipeline &amp; persisting run telemetry...
+          </div>
+          <WorkspaceSkeleton rows={2} compact />
+        </div>
+      )}
 
       {/* Latest Execution Step Badges & Logs */}
       {lastRun && (

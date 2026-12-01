@@ -33,6 +33,7 @@ import {
 } from "@/lib/api";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 
 interface EditableStep {
   id: string;
@@ -556,7 +557,9 @@ export function DataVaultWorkspace({
         </div>
 
         <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-4 lg:col-span-8">
-          {data?.selected ? (
+          {!data || busy === "inspect" ? (
+            <WorkspaceSkeleton rows={4} />
+          ) : data?.selected ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
                 <div>

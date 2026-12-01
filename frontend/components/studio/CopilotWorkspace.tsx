@@ -434,9 +434,13 @@ export function CopilotWorkspace({
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
         <div className="flex-1 space-y-5 overflow-y-auto pr-1">
           {loadingConv && (
-            <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0D121F] p-4 text-xs text-sky-300">
-              <span className="h-2 w-2 animate-ping rounded-full bg-sky-400" />
-              Restoring conversation messages &amp; Plotly visualizations...
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="flex items-center gap-2 text-xs text-[var(--accent-primary)]">
+                <span className="h-2 w-2 animate-ping rounded-full bg-[var(--accent-primary)]" />
+                Restoring conversation messages &amp; Plotly visualizations...
+              </div>
+              <div className="skeleton-shimmer h-14 w-full rounded-lg" />
+              <div className="skeleton-shimmer h-28 w-full rounded-lg" />
             </div>
           )}
 
@@ -641,9 +645,13 @@ export function CopilotWorkspace({
           ))}
 
           {loading && (
-            <div className="flex items-center gap-3 rounded-xl border border-sky-400/25 bg-[#0D121F] p-4 text-xs text-sky-300">
-              <span className="h-2.5 w-2.5 animate-ping rounded-full bg-sky-400" />
-              Vektor Co-Pilot is running single-pass DuckDB SQL &amp; AST-verified Python...
+            <div className="space-y-2.5 rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--bg-surface)] p-4">
+              <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--accent-primary)]">
+                <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[var(--accent-primary)]" />
+                Vektor Co-Pilot is running single-pass DuckDB SQL &amp; AST-verified Python...
+              </div>
+              <div className="skeleton-shimmer h-4 w-2/3 rounded" />
+              <div className="skeleton-shimmer h-16 w-full rounded-lg" />
             </div>
           )}
         </div>

@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const geistSans = localFont({
+  src: "./fonts/GeistVF.woff",
   variable: "--font-jakarta",
-  weight: ["500", "600", "700", "800"],
+  weight: "100 900",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const geistBody = localFont({
+  src: "./fonts/GeistVF.woff",
   variable: "--font-inter",
-  weight: ["400", "500", "600"],
+  weight: "100 900",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const geistMono = localFont({
+  src: "./fonts/GeistMonoVF.woff",
   variable: "--font-mono",
-  weight: ["400", "500", "600"],
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -32,11 +33,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <body
-        className={`${jakarta.variable} ${inter.variable} ${jetbrainsMono.variable} bg-[#06080F] text-[#F8FAFC] font-sans antialiased selection:bg-[#38BDF8]/30 selection:text-white`}
+        className={`${geistSans.variable} ${geistBody.variable} ${geistMono.variable} bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans antialiased selection:bg-[var(--accent-primary)]/25 selection:text-[var(--text-primary)]`}
       >
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

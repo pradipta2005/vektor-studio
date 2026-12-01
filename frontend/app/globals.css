@@ -2,42 +2,212 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================
+   ALABASTER DAYLIGHT MODE (:root)
+   ========================================== */
 :root {
-  --bg-obsidian: #06080f;
-  --bg-surface: #0d121f;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --accent-cyan: #38bdf8;
+  color-scheme: light;
+  --bg-canvas: #f6f8fc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef2f8;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #0284c7;
+  --accent-secondary: #4f46e5;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -6px rgba(15, 23, 42, 0.07);
+  --dot-grid-color: rgba(15, 23, 42, 0.11);
+  --shimmer-base: rgba(15, 23, 42, 0.06);
+  --shimmer-highlight: rgba(15, 23, 42, 0.13);
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
 }
 
+/* ==========================================
+   OBSIDIAN DARK MODE (.dark)
+   ========================================== */
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #05070e;
+  --bg-surface: #0b101d;
+  --bg-elevated: #111827;
+  --bg-glass: rgba(11, 16, 29, 0.78);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #818cf8;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 36px -8px rgba(0, 0, 0, 0.55);
+  --dot-grid-color: rgba(148, 163, 184, 0.16);
+  --shimmer-base: rgba(255, 255, 255, 0.04);
+  --shimmer-highlight: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb: #1e293b;
+  --scrollbar-thumb-hover: #334155;
+}
+
+html,
 body {
-  background-color: #06080f;
-  color: #f8fafc;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   overflow-x: hidden;
+  transition:
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dot-grid {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-grid-color) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 .glass-surface {
-  background: rgba(13, 18, 31, 0.78);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
 }
 
-/* Custom sleek dark scrollbars */
+.vektor-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes vektor-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--shimmer-base) 25%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: vektor-shimmer 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Automatic Alabaster Daylight harmony for legacy dark utility tokens inside complex workspaces */
+html:not(.dark) .bg-\[\#06080F\],
+html:not(.dark) .bg-\[\#06080F\]\/95,
+html:not(.dark) .bg-\[\#06080F\]\/85,
+html:not(.dark) .bg-\[\#06080F\]\/80,
+html:not(.dark) .bg-\[\#06080F\]\/70,
+html:not(.dark) .bg-\[\#06080F\]\/60,
+html:not(.dark) .bg-\[\#06080F\]\/50,
+html:not(.dark) .bg-\[\#05070E\] {
+  background-color: var(--bg-elevated) !important;
+}
+
+html:not(.dark) .bg-\[\#0D121F\],
+html:not(.dark) .bg-\[\#0D121F\]\/95,
+html:not(.dark) .bg-\[\#0D121F\]\/90,
+html:not(.dark) .bg-\[\#0D121F\]\/80,
+html:not(.dark) .bg-\[\#0B101D\],
+html:not(.dark) .bg-\[\#090D16\]\/70 {
+  background-color: var(--bg-surface) !important;
+  box-shadow: var(--shadow-card);
+}
+
+html:not(.dark) .border-white\/\[0\.08\],
+html:not(.dark) .border-white\/\[0\.06\],
+html:not(.dark) .border-white\/\[0\.04\],
+html:not(.dark) .border-white\/10,
+html:not(.dark) .border-white\/15 {
+  border-color: var(--border-subtle) !important;
+}
+
+html:not(.dark) .divide-white\/\[0\.06\] > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-white\/\[0\.04\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-subtle) !important;
+}
+
+html:not(.dark) .bg-white\/\[0\.02\],
+html:not(.dark) .bg-white\/\[0\.03\],
+html:not(.dark) .bg-white\/\[0\.04\],
+html:not(.dark) .bg-white\/\[0\.06\],
+html:not(.dark) .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+html:not(.dark) .hover\:bg-white\/\[0\.04\]:hover,
+html:not(.dark) .hover\:bg-white\/\[0\.03\]:hover,
+html:not(.dark) .hover\:bg-white\/\[0\.02\]:hover {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html:not(.dark) .text-white:not(.preserve-white),
+html:not(.dark) .text-slate-50:not(.preserve-white),
+html:not(.dark) .text-slate-100:not(.preserve-white),
+html:not(.dark) .text-slate-200:not(.preserve-white) {
+  color: var(--text-primary) !important;
+}
+
+html:not(.dark) .text-slate-300,
+html:not(.dark) .text-slate-400 {
+  color: var(--text-secondary) !important;
+}
+
+html:not(.dark) .text-sky-300,
+html:not(.dark) .text-sky-400 {
+  color: #0284c7 !important;
+}
+
+html:not(.dark) .text-indigo-200,
+html:not(.dark) .text-indigo-300,
+html:not(.dark) .text-indigo-400 {
+  color: #4f46e5 !important;
+}
+
+html:not(.dark) .text-emerald-200,
+html:not(.dark) .text-emerald-300,
+html:not(.dark) .text-emerald-400 {
+  color: #059669 !important;
+}
+
+html:not(.dark) .text-amber-200,
+html:not(.dark) .text-amber-300,
+html:not(.dark) .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html:not(.dark) .text-yellow-200 {
+  color: #a16207 !important;
+}
+
+html:not(.dark) .text-rose-300,
+html:not(.dark) .text-rose-400 {
+  color: #e11d48 !important;
+}
+
+/* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #06080f;
+  background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--scrollbar-thumb-hover);
 }

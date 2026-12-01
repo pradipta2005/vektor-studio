@@ -30,6 +30,7 @@ import {
 import type { PinnedDashboardItem } from "@/components/studio/CopilotWorkspace";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { PlotlyChart } from "@/components/ui/PlotlyChart";
+import { SkeletonShimmerBar } from "@/components/ui/WorkspaceSkeleton";
 
 const CHART_TYPES = [
   "Bar Chart",
@@ -158,13 +159,11 @@ function applyChartStyle(
       xaxis: {
         ...prevX,
         showgrid: showGrid,
-        gridcolor: "rgba(255,255,255,0.06)",
         title: spec.x_axis_title ? { text: spec.x_axis_title } : prevX.title,
       },
       yaxis: {
         ...prevY,
         showgrid: showGrid,
-        gridcolor: "rgba(255,255,255,0.06)",
         title: spec.y_axis_title ? { text: spec.y_axis_title } : prevY.title,
       },
     },
@@ -1270,9 +1269,13 @@ export function LivePulseWorkspace({
                       </tbody>
                     </table>
                   </div>
+                ) : loading ? (
+                  <div className="space-y-2 py-4">
+                    <SkeletonShimmerBar className="h-56 w-full" />
+                  </div>
                 ) : (
-                  <p className="py-10 text-center text-xs text-slate-500">
-                    {loading ? "Loading visual..." : "No data matches current filters."}
+                  <p className="py-10 text-center text-xs text-[var(--text-muted)]">
+                    No data matches current filters.
                   </p>
                 )}
               </motion.div>
