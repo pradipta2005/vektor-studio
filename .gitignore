@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.env.local
+*.key
+
+# DuckDB & ML artifacts
+*.duckdb
+*.duckdb.wal
+*.pkl
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Node / Next.js frontend
+node_modules/
+.next/
+
+# OS
+.DS_Store
+Thumbs.db
