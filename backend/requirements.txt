@@ -1,11 +1,12 @@
 fastapi==0.111.0
 uvicorn==0.30.1
 pydantic==2.12.5
-pyjwt==2.10.1
+pyjwt>=2.10.1
 python-multipart==0.0.9
-supabase==2.3.0
+supabase==2.34.1
 langchain==1.5.0
 langchain-core==1.8.1
+langchain-openai==1.8.5
 langchain-google-genai==4.5.0
 langgraph==1.2.22
 duckdb==1.0.0

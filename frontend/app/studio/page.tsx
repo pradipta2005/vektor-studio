@@ -2,25 +2,38 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   BarChart3,
   Check,
+  ChevronDown,
   Code2,
   Database,
   FlaskConical,
+  FolderGit2,
   GitBranch,
-  KeyRound,
+  LayoutDashboard,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings,
+  Plus,
+  Settings2,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
-import { fetchHealth, GEMINI_KEY_STORAGE } from "@/lib/api";
+import { fetchAccountProfile, fetchHealth } from "@/lib/api";
+import { createBrowserSupabase } from "@/lib/supabase/client";
+import { useProject } from "@/context/ProjectContext";
 import { StudioDockSidebar, type DockNavItem } from "@/components/ui/FloatingDockNav";
 import { VektorLogo } from "@/components/ui/VektorLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import {
+  ProjectOverviewWorkspace,
+  type WorkspaceResumeOptions,
+} from "@/components/studio/ProjectOverviewWorkspace";
 import { DataVaultWorkspace } from "@/components/studio/DataVaultWorkspace";
 import { CopilotWorkspace, type PinnedDashboardItem } from "@/components/studio/CopilotWorkspace";
 import { ComputeCanvasWorkspace } from "@/components/studio/ComputeCanvasWorkspace";
@@ -28,9 +41,10 @@ import { LivePulseWorkspace } from "@/components/studio/LivePulseWorkspace";
 import { ModelFoundryWorkspace } from "@/components/studio/ModelFoundryWorkspace";
 import { FlowEngineWorkspace } from "@/components/studio/FlowEngineWorkspace";
 
-type WorkspaceId = "vault" | "copilot" | "canvas" | "pulse" | "foundry" | "flows";
+type WorkspaceId = "overview" | "vault" | "copilot" | "canvas" | "pulse" | "foundry" | "flows";
 
 const STUDIO_NAV: (DockNavItem & { id: WorkspaceId; subtitle: string })[] = [
+  { id: "overview", label: "Overview", subtitle: "Project Resume Hub & Telemetry", icon: <LayoutDashboard className="h-4 w-4" /> },
   { id: "vault", label: "Data Vault", subtitle: "Multi-Stage Lakehouse & Lineage", icon: <Database className="h-4 w-4" /> },
   { id: "copilot", label: "Vektor Co-Pilot", subtitle: "Conversational SQL & Python Analyst", icon: <Sparkles className="h-4 w-4" /> },
   { id: "canvas", label: "Compute Canvas", subtitle: "Interactive Python & SQL Notebook", icon: <Code2 className="h-4 w-4" /> },
@@ -39,17 +53,73 @@ const STUDIO_NAV: (DockNavItem & { id: WorkspaceId; subtitle: string })[] = [
   { id: "flows", label: "Flow Engine", subtitle: "Visual DAG Orchestrator", icon: <GitBranch className="h-4 w-4" /> },
 ];
 
+function getInitials(name: string, email: string): string {
+  const src = (name || email || "VS").trim();
+  const parts = src.split(/[\s@._-]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return src.slice(0, 2).toUpperCase();
+}
+
 export default function StudioWorkbenchPage() {
-  const [activeWs, setActiveWs] = useState<WorkspaceId>("vault");
+  const router = useRouter();
+  const {
+    projects,
+    activeProjectId,
+    activeProject,
+    switchProject,
+    createNewProject,
+    renameProject,
+    removeProject,
+  } = useProject();
+
+  const [activeWs, setActiveWs] = useState<WorkspaceId>("overview");
   const [collapsed, setCollapsed] = useState(false);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [pinnedItems, setPinnedItems] = useState<PinnedDashboardItem[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // BYOK Settings Modal
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [geminiKey, setGeminiKey] = useState("");
-  const [remainingQuota, setRemainingQuota] = useState<number | null>(20);
+  // Resume deep-link state populated from ProjectOverviewWorkspace
+  const [resumeConvId, setResumeConvId] = useState<string | null>(null);
+  const [resumeDashboardId, setResumeDashboardId] = useState<string | null>(null);
+  const [resumeTableFqn, setResumeTableFqn] = useState<string | null>(null);
+  const [resumeNotebookId, setResumeNotebookId] = useState<string | null>(null);
+
+  const resetResumeTargets = useCallback(() => {
+    setResumeConvId(null);
+    setResumeDashboardId(null);
+    setResumeTableFqn(null);
+    setResumeNotebookId(null);
+  }, []);
+
+  const handleNavigateFromOverview = useCallback(
+    (target: WorkspaceId, opts?: WorkspaceResumeOptions) => {
+      resetResumeTargets();
+      if (opts?.conversationId) setResumeConvId(opts.conversationId);
+      if (opts?.dashboardId) setResumeDashboardId(opts.dashboardId);
+      if (opts?.tableFqn) setResumeTableFqn(opts.tableFqn);
+      if (opts?.notebookId) setResumeNotebookId(opts.notebookId);
+      setActiveWs(target);
+    },
+    [resetResumeTargets]
+  );
+
+  // Project Switcher & Modals
+  const [projDropdownOpen, setProjDropdownOpen] = useState(false);
+  const [newProjModalOpen, setNewProjModalOpen] = useState(false);
+  const [newProjName, setNewProjName] = useState("");
+  const [newProjDesc, setNewProjDesc] = useState("");
+  const [manageProjectsOpen, setManageProjectsOpen] = useState(false);
+  const [confirmDeleteProjId, setConfirmDeleteProjId] = useState<string | null>(null);
+  const [editingProjId, setEditingProjId] = useState<string | null>(null);
+  const [editingProjName, setEditingProjName] = useState("");
+  const [busyProj, setBusyProj] = useState(false);
+
+  // User Account Footer Card state
+  const [userDisplayName, setUserDisplayName] = useState("Local Dev Analyst");
+  const [userEmail, setUserEmail] = useState("local-dev@vektor.studio");
+  const [userAvatar, setUserAvatar] = useState("monogram:#38BDF8");
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -59,12 +129,32 @@ export default function StudioWorkbenchPage() {
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setGeminiKey(window.localStorage.getItem(GEMINI_KEY_STORAGE) || "");
-    }
     fetchHealth()
       .then(() => setBackendOnline(true))
       .catch(() => setBackendOnline(false));
+
+    (async () => {
+      try {
+        const sb = createBrowserSupabase();
+        if (sb) {
+          const { data } = await sb.auth.getUser();
+          if (data.user) {
+            const mail = data.user.email || "";
+            setUserEmail(mail);
+            const meta = (data.user.user_metadata || {}) as Record<string, string>;
+            setUserDisplayName(meta.full_name || mail.split("@")[0] || "Vektor User");
+            if (meta.avatar_url) setUserAvatar(meta.avatar_url);
+          }
+        }
+        const prof = await fetchAccountProfile();
+        if (prof.profile) {
+          if (prof.profile.full_name) setUserDisplayName(prof.profile.full_name);
+          if (prof.profile.avatar_url) setUserAvatar(prof.profile.avatar_url);
+        }
+      } catch {
+        // Silent fallback in offline/dev mode
+      }
+    })();
   }, []);
 
   const handlePinItem = (item: PinnedDashboardItem) => {
@@ -74,20 +164,83 @@ export default function StudioWorkbenchPage() {
     });
   };
 
-  const saveSettings = () => {
-    if (typeof window !== "undefined") {
-      if (geminiKey.trim()) {
-        window.localStorage.setItem(GEMINI_KEY_STORAGE, geminiKey.trim());
-        showToast("Saved personal Gemini API key (BYOK unlimited mode)");
-      } else {
-        window.localStorage.removeItem(GEMINI_KEY_STORAGE);
-        showToast("Cleared personal key — using server demo quota");
-      }
+  const handleSwitchProject = (pid: string) => {
+    if (pid === activeProjectId) {
+      setProjDropdownOpen(false);
+      return;
     }
-    setSettingsOpen(false);
+    switchProject(pid);
+    setPinnedItems([]);
+    resetResumeTargets();
+    setActiveWs("overview");
+    setProjDropdownOpen(false);
+    const chosen = projects.find((p) => p.id === pid);
+    if (chosen) showToast(`Switched workspace to "${chosen.name}"`);
+  };
+
+  const handleCreateProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProjName.trim()) return;
+    setBusyProj(true);
+    try {
+      const created = await createNewProject(newProjName.trim(), newProjDesc.trim());
+      setPinnedItems([]);
+      resetResumeTargets();
+      setActiveWs("overview");
+      setNewProjName("");
+      setNewProjDesc("");
+      setNewProjModalOpen(false);
+      setProjDropdownOpen(false);
+      showToast(`Created and activated "${created.name}"`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to create project");
+    } finally {
+      setBusyProj(false);
+    }
+  };
+
+  const handleRenameProject = async (pid: string) => {
+    if (!editingProjName.trim()) return;
+    setBusyProj(true);
+    try {
+      await renameProject(pid, editingProjName.trim());
+      setEditingProjId(null);
+      showToast("Updated project name");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to rename project");
+    } finally {
+      setBusyProj(false);
+    }
+  };
+
+  const handleDeleteProject = async (pid: string) => {
+    setBusyProj(true);
+    try {
+      await removeProject(pid);
+      setPinnedItems([]);
+      resetResumeTargets();
+      setActiveWs("overview");
+      setConfirmDeleteProjId(null);
+      showToast("Deleted project and all associated DuckDB, storage, and chat data");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to delete project");
+    } finally {
+      setBusyProj(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    const sb = createBrowserSupabase();
+    if (sb) {
+      await sb.auth.signOut();
+    }
+    router.push("/login");
   };
 
   const activeMeta = STUDIO_NAV.find((n) => n.id === activeWs)!;
+  const initials = getInitials(userDisplayName, userEmail);
+  const isMonogram = !userAvatar || userAvatar.startsWith("monogram:");
+  const monogramColor = isMonogram ? userAvatar.replace("monogram:", "") || "#38BDF8" : "#38BDF8";
 
   return (
     <div className="flex min-h-screen bg-[#06080F] text-[#F8FAFC]">
@@ -98,7 +251,8 @@ export default function StudioWorkbenchPage() {
         }`}
       >
         <div>
-          <div className="mb-4 flex items-center justify-between border-b border-white/[0.08] pb-3">
+          {/* Brand Row */}
+          <div className="mb-3 flex items-center justify-between border-b border-white/[0.08] pb-3">
             <Link href="/" className="flex items-center gap-2 overflow-hidden">
               <VektorLogo className="h-7 w-7 shrink-0" />
               {!collapsed && (
@@ -120,6 +274,79 @@ export default function StudioWorkbenchPage() {
             </button>
           </div>
 
+          {/* Project Switcher Dropdown */}
+          <div className="relative mb-3">
+            <button
+              onClick={() =>
+                collapsed ? setManageProjectsOpen(true) : setProjDropdownOpen((p) => !p)
+              }
+              title={activeProject?.name || "Switch Project"}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#0D121F] px-2.5 py-2 text-left transition-colors hover:border-sky-400/40"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <FolderGit2 className="h-4 w-4 shrink-0 text-sky-400" />
+                {!collapsed && (
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                      Project
+                    </div>
+                    <div className="truncate text-xs font-semibold text-slate-100">
+                      {activeProject?.name || "Default Workspace"}
+                    </div>
+                  </div>
+                )}
+              </div>
+              {!collapsed && <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
+            </button>
+
+            {projDropdownOpen && !collapsed && (
+              <div className="absolute right-0 left-0 z-40 mt-1.5 rounded-xl border border-white/10 bg-[#0D121F] p-1.5 shadow-2xl">
+                <div className="max-h-48 space-y-0.5 overflow-y-auto">
+                  {projects.map((p) => {
+                    const isActive = p.id === activeProjectId;
+                    return (
+                      <button
+                        key={p.id}
+                        onClick={() => handleSwitchProject(p.id)}
+                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                          isActive
+                            ? "bg-sky-400/15 font-semibold text-sky-300"
+                            : "text-slate-300 hover:bg-white/[0.05]"
+                        }`}
+                      >
+                        <span className="truncate">{p.name}</span>
+                        {isActive && <Check className="h-3 w-3 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-1.5 space-y-1 border-t border-white/[0.08] pt-1.5">
+                  <button
+                    onClick={() => {
+                      setProjDropdownOpen(false);
+                      setNewProjModalOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/10"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    + New Project
+                  </button>
+                  <button
+                    onClick={() => {
+                      setProjDropdownOpen(false);
+                      setManageProjectsOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                  >
+                    <Settings2 className="h-3.5 w-3.5" />
+                    Manage / Delete Projects
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <StudioDockSidebar
             items={STUDIO_NAV}
             activeId={activeWs}
@@ -128,28 +355,75 @@ export default function StudioWorkbenchPage() {
           />
         </div>
 
-        {/* Sidebar Footer: Settings Modal Trigger */}
+        {/* User Account Footer Card */}
         <div className="border-t border-white/[0.08] pt-3">
-          <button
-            onClick={() => setSettingsOpen(true)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition-colors hover:bg-white/[0.04] hover:text-slate-100"
-          >
-            <Settings className="h-4 w-4 shrink-0 text-sky-400" />
-            {!collapsed && (
-              <span className="flex flex-1 items-center justify-between">
-                <span>API Key &amp; Quota</span>
-                <span className="font-mono text-[10px] text-slate-500">
-                  {geminiKey.trim() ? "BYOK" : `${remainingQuota ?? 20}/d`}
-                </span>
-              </span>
-            )}
-          </button>
+          {collapsed ? (
+            <div className="flex flex-col items-center gap-2">
+              <Link href="/studio/account" title={`${userDisplayName} — Account Settings`}>
+                {isMonogram ? (
+                  <div
+                    className="flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-bold text-[#06080F]"
+                    style={{ backgroundColor: monogramColor }}
+                  >
+                    {initials}
+                  </div>
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={userAvatar}
+                    alt={userDisplayName}
+                    className="h-8 w-8 rounded-full border border-white/15 object-cover"
+                  />
+                )}
+              </Link>
+              <button
+                onClick={handleSignOut}
+                title="Sign Out"
+                className="rounded-md p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0D121F] p-2.5">
+              <Link href="/studio/account" className="flex min-w-0 flex-1 items-center gap-2.5 group">
+                {isMonogram ? (
+                  <div
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold text-[#06080F]"
+                    style={{ backgroundColor: monogramColor }}
+                  >
+                    {initials}
+                  </div>
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={userAvatar}
+                    alt={userDisplayName}
+                    className="h-8 w-8 shrink-0 rounded-full border border-white/15 object-cover"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-semibold text-slate-100 group-hover:text-sky-300">
+                    {userDisplayName}
+                  </div>
+                  <div className="truncate font-mono text-[10px] text-slate-500">{userEmail}</div>
+                </div>
+              </Link>
+              <button
+                onClick={handleSignOut}
+                title="Sign Out"
+                className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 
       {/* Main Studio Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Quiet Top Workspace Header */}
+        {/* Top Workspace Header */}
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
           <div className="flex items-center gap-3">
             <h1 className="text-base font-semibold tracking-tight text-slate-50">
@@ -161,6 +435,11 @@ export default function StudioWorkbenchPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {activeProject && (
+              <span className="hidden rounded-full border border-white/10 bg-[#0D121F] px-2.5 py-0.5 font-mono text-[11px] text-slate-300 md:inline">
+                {activeProject.name}
+              </span>
+            )}
             {pinnedItems.length > 0 && (
               <button
                 onClick={() => setActiveWs("pulse")}
@@ -181,7 +460,7 @@ export default function StudioWorkbenchPage() {
               />
               <span>
                 {backendOnline === true
-                  ? "FastAPI + DuckDB Online"
+                  ? "OpenRouter + DuckDB Online"
                   : backendOnline === false
                   ? "Backend Offline (:8000)"
                   : "Connecting..."}
@@ -190,25 +469,41 @@ export default function StudioWorkbenchPage() {
           </div>
         </header>
 
-        {/* Animated Workspace Container */}
+        {/* Animated Workspace Container keyed by (activeWs, activeProjectId) */}
         <main className="flex-1 overflow-y-auto p-6">
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeWs}
+              key={`${activeWs}-${activeProjectId || "default"}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
             >
-              {activeWs === "vault" && <DataVaultWorkspace onToast={showToast} />}
+              {activeWs === "overview" && (
+                <ProjectOverviewWorkspace
+                  projectId={activeProjectId}
+                  projectName={activeProject?.name || "Active Workspace"}
+                  projectDescription={activeProject?.description}
+                  onNavigate={handleNavigateFromOverview}
+                  onToast={showToast}
+                />
+              )}
+              {activeWs === "vault" && (
+                <DataVaultWorkspace onToast={showToast} initialTableFqn={resumeTableFqn} />
+              )}
               {activeWs === "copilot" && (
                 <CopilotWorkspace
                   onPinItem={handlePinItem}
                   onToast={showToast}
-                  onQuotaUpdate={setRemainingQuota}
+                  initialConversationId={resumeConvId}
                 />
               )}
-              {activeWs === "canvas" && <ComputeCanvasWorkspace onToast={showToast} />}
+              {activeWs === "canvas" && (
+                <ComputeCanvasWorkspace
+                  onToast={showToast}
+                  initialNotebookId={resumeNotebookId}
+                />
+              )}
               {activeWs === "pulse" && (
                 <LivePulseWorkspace
                   pinnedItems={pinnedItems}
@@ -216,6 +511,7 @@ export default function StudioWorkbenchPage() {
                     setPinnedItems((prev) => prev.filter((p) => p.id !== id))
                   }
                   onToast={showToast}
+                  initialDashboardId={resumeDashboardId}
                 />
               )}
               {activeWs === "foundry" && <ModelFoundryWorkspace onToast={showToast} />}
@@ -240,16 +536,17 @@ export default function StudioWorkbenchPage() {
         )}
       </AnimatePresence>
 
-      {/* BYOK Gemini Key Settings Modal */}
+      {/* + New Project Modal */}
       <AnimatePresence>
-        {settingsOpen && (
+        {newProjModalOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           >
-            <motion.div
+            <motion.form
+              onSubmit={handleCreateProject}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
@@ -257,52 +554,235 @@ export default function StudioWorkbenchPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                  <KeyRound className="h-4 w-4 text-sky-400" />
-                  Bring Your Own Key (BYOK) &amp; Quota
+                  <FolderGit2 className="h-4 w-4 text-sky-400" />
+                  Create Isolated Project Workspace
                 </div>
                 <button
-                  onClick={() => setSettingsOpen(false)}
+                  type="button"
+                  onClick={() => setNewProjModalOpen(false)}
                   className="text-slate-400 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                Save a personal Google Gemini API key in browser localStorage to bypass the daily
-                demo limit (20 requests/day) via the <code className="text-sky-300">X-Gemini-Api-Key</code> header.
+              <p className="mt-1.5 text-xs text-slate-400">
+                Each project gets an isolated DuckDB Lakehouse file, custom Medallion layers, Live
+                Pulse boards, Flows, and Co-Pilot conversation history.
               </p>
 
-              <div className="mt-4">
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Google Gemini API Key
-                </label>
-                <input
-                  type="password"
-                  value={geminiKey}
-                  onChange={(e) => setGeminiKey(e.target.value)}
-                  placeholder="AIza..."
-                  className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-sky-400"
-                />
-              </div>
-
-              <div className="mt-3 rounded-lg border border-white/[0.06] bg-[#06080F] px-3 py-2 font-mono text-xs text-slate-400">
-                Current Mode:{" "}
-                <span className="text-sky-400">
-                  {geminiKey.trim()
-                    ? "BYOK Unlimited"
-                    : `Demo Quota (${remainingQuota ?? 20} remaining today)`}
-                </span>
+              <div className="mt-4 space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                    Project Name
+                  </label>
+                  <input
+                    required
+                    value={newProjName}
+                    onChange={(e) => setNewProjName(e.target.value)}
+                    placeholder="Q4 Revenue Forecasting"
+                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                    Description (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newProjDesc}
+                    onChange={(e) => setNewProjDesc(e.target.value)}
+                    placeholder="Enterprise regional sales & margin analytics..."
+                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-400"
+                  />
+                </div>
               </div>
 
               <div className="mt-5 flex justify-end gap-2">
                 <button
-                  onClick={() => setSettingsOpen(false)}
+                  type="button"
+                  onClick={() => setNewProjModalOpen(false)}
                   className="rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-300"
                 >
                   Cancel
                 </button>
-                <MagneticButton onClick={saveSettings}>Save Settings</MagneticButton>
+                <MagneticButton type="submit" disabled={busyProj}>
+                  {busyProj ? "Creating..." : "Create Project"}
+                </MagneticButton>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Manage / Delete Projects Modal */}
+      <AnimatePresence>
+        {manageProjectsOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#0D121F] p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+                  <Settings2 className="h-4 w-4 text-sky-400" />
+                  Manage Projects ({projects.length})
+                </div>
+                <button
+                  onClick={() => {
+                    setManageProjectsOpen(false);
+                    setConfirmDeleteProjId(null);
+                    setEditingProjId(null);
+                  }}
+                  className="text-slate-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-4 max-h-80 space-y-2.5 overflow-y-auto pr-1">
+                {projects.map((p) => {
+                  const isDeleting = confirmDeleteProjId === p.id;
+                  const isEditing = editingProjId === p.id;
+                  const isActive = p.id === activeProjectId;
+
+                  return (
+                    <div
+                      key={p.id}
+                      className="rounded-xl border border-white/[0.08] bg-[#06080F] p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        {isEditing ? (
+                          <div className="flex flex-1 items-center gap-2">
+                            <input
+                              value={editingProjName}
+                              onChange={(e) => setEditingProjName(e.target.value)}
+                              className="flex-1 rounded border border-sky-400/40 bg-[#0D121F] px-2.5 py-1 text-xs text-slate-100 outline-none"
+                            />
+                            <button
+                              onClick={() => handleRenameProject(p.id)}
+                              disabled={busyProj}
+                              className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-[#06080F]"
+                            >
+                              Save
+                            </button>
+                            <button
+                              onClick={() => setEditingProjId(null)}
+                              className="text-xs text-slate-400"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="truncate text-xs font-semibold text-slate-100">
+                                  {p.name}
+                                </span>
+                                {isActive && (
+                                  <span className="rounded-full bg-sky-400/15 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                                    Active
+                                  </span>
+                                )}
+                              </div>
+                              {p.description && (
+                                <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                                  {p.description}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              {!isActive && (
+                                <button
+                                  onClick={() => {
+                                    handleSwitchProject(p.id);
+                                    setManageProjectsOpen(false);
+                                  }}
+                                  className="rounded border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:border-sky-400/40"
+                                >
+                                  Open
+                                </button>
+                              )}
+                              <button
+                                onClick={() => {
+                                  setEditingProjId(p.id);
+                                  setEditingProjName(p.name);
+                                }}
+                                className="rounded border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:border-white/25"
+                              >
+                                Rename
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteProjId(isDeleting ? null : p.id)}
+                                className="rounded p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                                title="Delete Project"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {isDeleting && (
+                        <div className="mt-3 rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 text-xs">
+                          <div className="flex items-center gap-1.5 font-semibold text-rose-300">
+                            <AlertTriangle className="h-4 w-4 text-rose-400" />
+                            Permanent Cascading Project Deletion
+                          </div>
+                          <p className="mt-1 text-[11px] leading-relaxed text-rose-200/90">
+                            Deleting &ldquo;{p.name}&rdquo; permanently removes all its DuckDB
+                            datasets, Supabase Storage uploads, Live Pulse dashboards, Flow Engine
+                            pipelines, and Co-Pilot chat history.
+                          </p>
+                          <div className="mt-2.5 flex justify-end gap-2">
+                            <button
+                              onClick={() => setConfirmDeleteProjId(null)}
+                              className="rounded border border-white/15 px-3 py-1 text-[11px] text-slate-300"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => handleDeleteProject(p.id)}
+                              disabled={busyProj}
+                              className="rounded bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                            >
+                              {busyProj ? "Deleting..." : "Confirm Permanent Delete"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-4">
+                <button
+                  onClick={() => {
+                    setManageProjectsOpen(false);
+                    setNewProjModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:text-sky-300"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New Project
+                </button>
+                <button
+                  onClick={() => setManageProjectsOpen(false)}
+                  className="rounded-lg border border-white/10 px-4 py-1.5 text-xs text-slate-300"
+                >
+                  Done
+                </button>
               </div>
             </motion.div>
           </motion.div>

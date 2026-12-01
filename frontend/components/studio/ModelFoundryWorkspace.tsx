@@ -29,11 +29,17 @@ export function ModelFoundryWorkspace({
     (async () => {
       try {
         const [ds, r] = await Promise.all([fetchDatasets(), fetchAutoMLRuns()]);
-        const ordered = [
-          ...ds.catalog.silver.map((t) => t.fqn),
-          ...ds.catalog.gold.map((t) => t.fqn),
-          ...ds.catalog.bronze.map((t) => t.fqn),
-        ];
+        const layerOrder = (ds.layers || []).map((l) => l.layer_name);
+        const ordered = layerOrder.length
+          ? [
+              ...layerOrder.filter((n) => n !== "bronze").flatMap((n) => (ds.catalog[n] || []).map((t) => t.fqn)),
+              ...(ds.catalog.bronze || []).map((t) => t.fqn),
+            ]
+          : [
+              ...(ds.catalog.silver || []).map((t) => t.fqn),
+              ...(ds.catalog.gold || []).map((t) => t.fqn),
+              ...(ds.catalog.bronze || []).map((t) => t.fqn),
+            ];
         setTables(ordered);
         if (ordered.length > 0) setSelectedTable(ordered[0]);
         setRuns(r.runs);

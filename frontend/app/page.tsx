@@ -434,7 +434,7 @@ GROUP BY Region ORDER BY revenue DESC;`}
                   </MagneticButton>
                 </Link>
                 <Link href="/login">
-                  <MagneticButton variant="secondary">BYOK &amp; Cloud Auth</MagneticButton>
+                  <MagneticButton variant="secondary">Cloud Auth &amp; Workspaces</MagneticButton>
                 </Link>
               </div>
             </div>
@@ -453,8 +453,8 @@ GROUP BY Region ORDER BY revenue DESC;`}
                 },
                 {
                   icon: <Activity className="h-4 w-4 text-sky-400" />,
-                  title: "BYOK + Daily Demo Quota",
-                  desc: "Use your personal Gemini API key via X-Gemini-Api-Key or start with 20 free daily queries.",
+                  title: "Vektor Smart Model Router",
+                  desc: "Zero-config low-latency OpenRouter & Gemini model routing managed automatically on the backend.",
                 },
               ].map((item) => (
                 <div

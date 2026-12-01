@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, KeyRound, Mail, Zap } from "lucide-react";
@@ -8,9 +8,17 @@ import { createBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase/clie
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { VektorLogo } from "@/components/ui/VektorLogo";
 
+function getSafeRedirectPath(rawPath: string | null): string {
+  if (!rawPath) return "/studio";
+  return rawPath.startsWith("/") && !rawPath.startsWith("//")
+    ? rawPath
+    : "/studio";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const supabaseReady = isSupabaseConfigured();
+  const codeExchangedRef = useRef(false);
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -18,6 +26,43 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const errorParam = params.get("error");
+    if (errorParam === "auth_callback_failed") {
+      setError("Authentication callback failed. Please try signing in again.");
+    }
+
+    const code = params.get("code");
+    if (!code || codeExchangedRef.current) return;
+
+    const sb = createBrowserSupabase();
+    if (!sb) return;
+
+    codeExchangedRef.current = true;
+    setLoading(true);
+    setError(null);
+
+    const targetPath = getSafeRedirectPath(
+      params.get("next") ?? params.get("redirect")
+    );
+
+    sb.auth
+      .exchangeCodeForSession(code)
+      .then(({ error: err }) => {
+        if (err) {
+          setError(err.message);
+          setLoading(false);
+          return;
+        }
+        router.replace(targetPath);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Authentication failed.");
+        setLoading(false);
+      });
+  }, [router]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,12 +74,17 @@ export default function LoginPage() {
       return;
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const redirectPath = getSafeRedirectPath(
+      params.get("next") ?? params.get("redirect")
+    );
+
     setLoading(true);
     try {
       if (mode === "signin") {
         const { error: err } = await sb.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        router.push("/studio");
+        router.push(redirectPath);
       } else {
         const { error: err } = await sb.auth.signUp({ email, password });
         if (err) throw err;
@@ -51,9 +101,19 @@ export default function LoginPage() {
     setError(null);
     const sb = createBrowserSupabase();
     if (!sb) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const redirectPath = getSafeRedirectPath(
+      params.get("next") ?? params.get("redirect")
+    );
+
     const { error: err } = await sb.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/studio` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+          redirectPath
+        )}`,
+      },
     });
     if (err) setError(err.message);
   };
@@ -122,7 +182,7 @@ export default function LoginPage() {
             <p className="mt-1 text-xs text-slate-400">
               {mode === "signin"
                 ? "Access your isolated DuckDB Data Vault and Co-Pilot."
-                : "Get 20 free daily Co-Pilot queries or bring your own Gemini key."}
+                : "Create multi-project DuckDB workspaces powered by Vektor Smart Router."}
             </p>
 
             {supabaseReady && (

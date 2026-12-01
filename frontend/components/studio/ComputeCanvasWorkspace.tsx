@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowUp, Download, Play, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Download, FilePlus2, Play, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import {
   aiGenerateNotebookCode,
+  deleteNotebook,
   executeNotebookCell,
+  fetchNotebooks,
+  saveNotebook,
+  type NotebookCellData,
   type NotebookExecuteResponse,
+  type SavedNotebook,
 } from "@/lib/api";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { PlotlyChart } from "@/components/ui/PlotlyChart";
@@ -47,14 +52,111 @@ const INITIAL_CELLS: NotebookCell[] = [
   },
 ];
 
+function deserializeCells(rows: NotebookCellData[]): NotebookCell[] {
+  if (!Array.isArray(rows) || rows.length === 0) return INITIAL_CELLS;
+  return rows.map((r, i) => {
+    const rawLang = (r.lang || r.type || "python").toLowerCase();
+    let lang: CellLang = "Python";
+    if (rawLang === "sql") lang = "SQL";
+    else if (rawLang === "markdown") lang = "Markdown";
+    else if (rawLang === "ai prompt" || rawLang === "ai_prompt") lang = "AI Prompt";
+    return {
+      id: r.id || `cell_${Date.now()}_${i}`,
+      lang,
+      targetAiLang: r.targetAiLang === "sql" ? "sql" : "python",
+      content: r.code ?? "",
+      renderedMd: r.renderedMd ?? lang === "Markdown",
+    };
+  });
+}
+
 export function ComputeCanvasWorkspace({
   onToast,
+  initialNotebookId,
 }: {
   onToast: (msg: string) => void;
+  initialNotebookId?: string | null;
 }) {
   const [cells, setCells] = useState<NotebookCell[]>(INITIAL_CELLS);
+  const [savedNotebooks, setSavedNotebooks] = useState<SavedNotebook[]>([]);
+  const [activeNotebookId, setActiveNotebookId] = useState<string | null>(null);
+  const [notebookTitle, setNotebookTitle] = useState<string>("Compute Notebook");
+  const [savingNb, setSavingNb] = useState(false);
   const [sessionId] = useState(() => `nb_${Date.now()}`);
   const [runningId, setRunningId] = useState<string | null>(null);
+
+  const loadNotebookList = useCallback(
+    async (selectId?: string | null) => {
+      try {
+        const res = await fetchNotebooks();
+        const list = res.notebooks || [];
+        setSavedNotebooks(list);
+        if (selectId) {
+          const found = list.find((n) => n.id === selectId);
+          if (found) {
+            setActiveNotebookId(found.id);
+            setNotebookTitle(found.title);
+            setCells(deserializeCells(found.cells_json));
+          }
+        }
+      } catch {
+        // Ignore silent list failures when no notebooks saved yet
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    void loadNotebookList(initialNotebookId);
+  }, [initialNotebookId, loadNotebookList]);
+
+  const handleSaveNotebook = async () => {
+    const cleanTitle = notebookTitle.trim() || "Untitled Notebook";
+    setSavingNb(true);
+    try {
+      const payloadCells: NotebookCellData[] = cells.map((c) => ({
+        id: c.id,
+        type: c.lang.toLowerCase(),
+        code: c.content,
+        lang: c.lang,
+        targetAiLang: c.targetAiLang,
+        renderedMd: c.renderedMd,
+      }));
+      const res = await saveNotebook({
+        id: activeNotebookId || undefined,
+        title: cleanTitle,
+        cells_json: payloadCells,
+      });
+      setActiveNotebookId(res.notebook.id);
+      setNotebookTitle(res.notebook.title);
+      await loadNotebookList(null);
+      onToast(`Saved notebook "${res.notebook.title}" to Supabase`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : "Failed to save notebook");
+    } finally {
+      setSavingNb(false);
+    }
+  };
+
+  const handleNewNotebook = () => {
+    setActiveNotebookId(null);
+    setNotebookTitle("Untitled Notebook");
+    setCells(INITIAL_CELLS);
+  };
+
+  const handleDeleteActiveNotebook = async () => {
+    if (!activeNotebookId) return;
+    try {
+      await deleteNotebook(activeNotebookId);
+      setActiveNotebookId(null);
+      setNotebookTitle("Compute Notebook");
+      setCells(INITIAL_CELLS);
+      await loadNotebookList(null);
+      onToast("Deleted saved notebook");
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : "Delete failed");
+    }
+  };
 
   const updateCell = (id: string, patch: Partial<NotebookCell>) => {
     setCells((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -192,6 +294,65 @@ export function ComputeCanvasWorkspace({
 
   return (
     <div className="space-y-4">
+      {/* Saved Notebook Persistence Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0D121F] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <BookOpen className="h-4 w-4 text-sky-400" />
+          <input
+            type="text"
+            value={notebookTitle}
+            onChange={(e) => setNotebookTitle(e.target.value)}
+            placeholder="Notebook title"
+            className="w-48 rounded-md border border-white/10 bg-[#06080F] px-2.5 py-1 text-xs font-medium text-white outline-none focus:border-sky-400/50"
+          />
+          {savedNotebooks.length > 0 && (
+            <select
+              value={activeNotebookId || ""}
+              onChange={(e) => {
+                const picked = savedNotebooks.find((n) => n.id === e.target.value);
+                if (picked) {
+                  setActiveNotebookId(picked.id);
+                  setNotebookTitle(picked.title);
+                  setCells(deserializeCells(picked.cells_json));
+                }
+              }}
+              className="rounded-md border border-white/10 bg-[#06080F] px-2.5 py-1 text-xs text-slate-300 outline-none focus:border-sky-400/50"
+            >
+              <option value="">Load saved notebook ({savedNotebooks.length})</option>
+              {savedNotebooks.map((nb) => (
+                <option key={nb.id} value={nb.id}>
+                  {nb.title}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleNewNotebook}
+            className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:border-white/25"
+          >
+            <FilePlus2 className="h-3.5 w-3.5" /> New
+          </button>
+          <button
+            onClick={handleSaveNotebook}
+            disabled={savingNb}
+            className="inline-flex items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-300 hover:bg-sky-500/20 disabled:opacity-50"
+          >
+            <Save className="h-3.5 w-3.5" /> {savingNb ? "Saving..." : "Save"}
+          </button>
+          {activeNotebookId && (
+            <button
+              onClick={handleDeleteActiveNotebook}
+              title="Delete saved notebook"
+              className="inline-flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/20"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Top Notebook Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0D121F] px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
