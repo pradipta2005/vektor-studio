@@ -4,11 +4,11 @@ pydantic==2.12.5
 pyjwt>=2.10.1
 python-multipart==0.0.9
 supabase==2.34.1
-langchain==1.5.0
-langchain-core==1.8.1
-langchain-openai==1.8.5
-langchain-google-genai==4.5.0
-langgraph==1.2.22
+langchain>=1.5.0
+langchain-core>=1.8.4,<2.0.0
+langchain-openai>=1.8.5
+langchain-google-genai>=4.5.0
+langgraph>=1.2.22
 duckdb==1.0.0
 pandas==3.0.6
 numpy==2.4.6
