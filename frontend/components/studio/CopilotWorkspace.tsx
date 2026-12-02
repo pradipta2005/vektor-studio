@@ -325,19 +325,19 @@ export function CopilotWorkspace({
   };
 
   return (
-    <div className="flex h-[calc(100vh-140px)] gap-4">
+    <div className="flex h-full gap-4 overflow-hidden">
       {/* Collapsible Left Persistent Conversations Sidebar */}
       {historyOpen ? (
-        <aside className="flex w-64 shrink-0 flex-col rounded-xl border border-white/[0.08] bg-[#0D121F] p-3">
-          <div className="mb-3 flex items-center justify-between border-b border-white/[0.08] pb-2.5">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-              <History className="h-3.5 w-3.5 text-sky-400" />
+        <aside className="flex w-64 shrink-0 flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
+          <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-white/[0.08]">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <History className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               Conversations
             </span>
             <button
               onClick={() => setHistoryOpen(false)}
               title="Collapse Conversations"
-              className="rounded p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
             >
               <PanelLeftClose className="h-3.5 w-3.5" />
             </button>
@@ -345,7 +345,7 @@ export function CopilotWorkspace({
 
           <button
             onClick={handleNewChat}
-            className="mb-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-300 transition-colors hover:bg-sky-400/20"
+            className="mb-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100 dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/20"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
             + New Chat
@@ -353,9 +353,9 @@ export function CopilotWorkspace({
 
           <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
             {conversations.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-white/[0.08] p-3 text-center text-[11px] text-slate-500">
+              <div className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[11px] text-slate-500 dark:border-white/[0.08]">
                 No saved chats in{" "}
-                <span className="text-slate-300">{activeProject?.name || "this project"}</span> yet.
+                <span className="font-medium text-slate-700 dark:text-slate-300">{activeProject?.name || "this project"}</span> yet.
               </div>
             ) : (
               conversations.map((conv) => {
@@ -366,8 +366,8 @@ export function CopilotWorkspace({
                     onClick={() => handleSelectConversation(conv.id)}
                     className={`group flex cursor-pointer items-start justify-between gap-2 rounded-lg border px-2.5 py-2 transition-colors ${
                       isActive
-                        ? "border-sky-400/40 bg-sky-400/10 text-slate-100"
-                        : "border-transparent bg-[#06080F]/60 text-slate-300 hover:border-white/10 hover:bg-[#06080F]"
+                        ? "border-sky-400/60 bg-sky-50 text-slate-900 dark:border-sky-400/40 dark:bg-sky-400/10 dark:text-slate-100"
+                        : "border-transparent bg-slate-50/80 text-slate-700 hover:border-slate-200 hover:bg-slate-100 dark:bg-[#06080F]/60 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-[#06080F]"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -379,7 +379,7 @@ export function CopilotWorkspace({
                     <button
                       onClick={(e) => handleDeleteConversation(e, conv.id)}
                       title="Delete conversation"
-                      className="rounded p-1 text-slate-600 opacity-75 transition-opacity hover:bg-rose-500/15 hover:text-rose-400 group-hover:opacity-100"
+                      className="rounded p-1 text-slate-400 opacity-75 transition-opacity hover:bg-rose-500/15 hover:text-rose-500 group-hover:opacity-100 dark:text-slate-600 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -390,27 +390,27 @@ export function CopilotWorkspace({
           </div>
 
           {conversations.length > 0 && (
-            <div className="mt-3 border-t border-white/[0.08] pt-2.5">
+            <div className="mt-3 border-t border-slate-200 pt-2.5 dark:border-white/[0.08]">
               {!confirmClearAll ? (
                 <button
                   onClick={() => setConfirmClearAll(true)}
-                  className="w-full rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] text-slate-400 transition-colors hover:border-rose-500/30 hover:text-rose-300"
+                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] text-slate-600 transition-colors hover:border-rose-300 hover:text-rose-600 dark:border-white/10 dark:text-slate-400 dark:hover:border-rose-500/30 dark:hover:text-rose-300"
                 >
                   Clear Project History
                 </button>
               ) : (
-                <div className="space-y-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-2 text-[11px]">
-                  <p className="text-rose-200">Delete all {conversations.length} thread(s)?</p>
+                <div className="space-y-1.5 rounded-lg border border-rose-300 bg-rose-50 p-2 text-[11px] dark:border-rose-500/30 dark:bg-rose-500/10">
+                  <p className="text-rose-700 dark:text-rose-200">Delete all {conversations.length} thread(s)?</p>
                   <div className="flex gap-1.5">
                     <button
                       onClick={handleClearProjectHistory}
-                      className="flex-1 rounded bg-rose-600 py-1 font-semibold text-white hover:bg-rose-500"
+                      className="preserve-white flex-1 rounded bg-rose-600 py-1 font-semibold text-white hover:bg-rose-500"
                     >
                       Confirm
                     </button>
                     <button
                       onClick={() => setConfirmClearAll(false)}
-                      className="flex-1 rounded border border-white/15 py-1 text-slate-300"
+                      className="flex-1 rounded border border-slate-300 bg-white py-1 text-slate-700 dark:border-white/15 dark:bg-transparent dark:text-slate-300"
                     >
                       Cancel
                     </button>
@@ -425,7 +425,7 @@ export function CopilotWorkspace({
           <button
             onClick={() => setHistoryOpen(true)}
             title="Show Conversations"
-            className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-2.5 text-slate-400 hover:border-sky-400/40 hover:text-sky-300"
+            className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm hover:border-sky-400/60 hover:text-sky-600 dark:border-white/[0.08] dark:bg-[#0D121F] dark:text-slate-400 dark:shadow-none dark:hover:border-sky-400/40 dark:hover:text-sky-300"
           >
             <PanelLeftOpen className="h-4 w-4" />
           </button>
@@ -447,22 +447,22 @@ export function CopilotWorkspace({
           )}
 
           {!loadingConv && messages.length === 0 && (
-            <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-6">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-sky-400">
+                <div className="flex items-center gap-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
                   <Sparkles className="h-4 w-4" />
                   Quarry Co-Pilot &bull; Single-Pass OpenRouter ReAct Engine
                 </div>
                 {activeProject && (
-                  <span className="rounded-full border border-white/10 bg-[#06080F] px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] text-slate-600 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-400">
                     Project: {activeProject.name}
                   </span>
                 )}
               </div>
-              <h3 className="mt-2 text-lg font-semibold text-slate-50">
+              <h3 className="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
                 Ask natural-language questions across your DuckDB Medallion tables.
               </h3>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 Schemas &amp; 3 sample rows are pre-loaded automatically, and all queries, charts,
                 and KPI cards persist inside your active project thread.
               </p>
@@ -471,7 +471,7 @@ export function CopilotWorkspace({
                   <button
                     key={p}
                     onClick={() => sendPrompt(p)}
-                    className="rounded-lg border border-white/[0.08] bg-[#06080F] p-3 text-left text-xs text-slate-300 transition-colors hover:border-sky-400/40 hover:text-white"
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-left text-xs text-slate-700 transition-colors hover:border-sky-400/60 hover:bg-sky-50/40 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#06080F] dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:text-white"
                   >
                     {p}
                   </button>
@@ -485,15 +485,15 @@ export function CopilotWorkspace({
               key={m.id}
               className={`rounded-xl border p-5 ${
                 m.role === "user"
-                  ? "ml-auto max-w-2xl border-sky-400/25 bg-sky-400/10"
-                  : "border-white/[0.08] bg-[#0D121F]"
+                  ? "ml-auto max-w-2xl border-sky-300 bg-sky-50 dark:border-sky-400/25 dark:bg-sky-400/10"
+                  : "border-slate-200 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none"
               }`}
             >
               {m.role === "user" ? (
                 <div>
-                  <p className="text-sm text-slate-100">{m.content}</p>
+                  <p className="text-sm text-slate-900 dark:text-slate-100">{m.content}</p>
                   {m.scopeSummary && (
-                    <div className="mt-1.5 font-mono text-[10px] text-sky-300/80">
+                    <div className="mt-1.5 font-mono text-[10px] text-sky-700 dark:text-sky-300/80">
                       Scope: {m.scopeSummary}
                     </div>
                   )}
@@ -501,8 +501,8 @@ export function CopilotWorkspace({
               ) : (
                 <div className="space-y-4">
                   {m.response && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5 font-mono text-[11px] text-slate-400">
-                      <span className="flex items-center gap-1.5 text-emerald-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5 font-mono text-[11px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
+                      <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Verified in {m.response.execution_time}s &bull; {m.response.model_used}
                         {m.scopeSummary ? ` • ${m.scopeSummary}` : ""}
@@ -519,16 +519,16 @@ export function CopilotWorkspace({
                       {m.response.kpis.map((kpi) => (
                         <div
                           key={kpi.id}
-                          className="rounded-lg border border-white/[0.08] bg-[#06080F] p-3.5"
+                          className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-[#06080F]"
                         >
-                          <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                          <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             {kpi.label}
                           </div>
-                          <div className="mt-1 font-mono text-xl font-bold text-slate-50">
+                          <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-slate-50">
                             {kpi.value}
                           </div>
                           {kpi.delta && (
-                            <div className="mt-0.5 text-xs text-sky-400">{kpi.delta}</div>
+                            <div className="mt-0.5 text-xs text-sky-600 dark:text-sky-400">{kpi.delta}</div>
                           )}
                           <button
                             onClick={() => {
@@ -542,7 +542,7 @@ export function CopilotWorkspace({
                               });
                               onToast(`Pinned "${kpi.label}" to Live Pulse`);
                             }}
-                            className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-sky-400 hover:text-sky-300"
+                            className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 hover:text-sky-500 dark:text-sky-400 dark:hover:text-sky-300"
                           >
                             <Pin className="h-3 w-3" />
                             Pin to Live Pulse
@@ -557,7 +557,7 @@ export function CopilotWorkspace({
                     m.response.figures.map((figItem, fIdx) => (
                       <div
                         key={fIdx}
-                        className="rounded-lg border border-white/[0.08] bg-[#06080F]/70 p-3"
+                        className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-white/[0.08] dark:bg-[#06080F]/70"
                       >
                         <PlotlyChart figure={figItem.figure_json} height={330} />
                         <div className="mt-2 flex justify-end">
@@ -576,7 +576,7 @@ export function CopilotWorkspace({
                               });
                               onToast(`Pinned "${title}" to Live Pulse`);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-medium text-sky-300 hover:bg-sky-400/20"
+                            className="inline-flex items-center gap-1.5 rounded-md border border-sky-300 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700 hover:bg-sky-100 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/20"
                           >
                             <Pin className="h-3.5 w-3.5" />
                             Pin to Live Pulse
@@ -586,22 +586,22 @@ export function CopilotWorkspace({
                     ))}
 
                   {/* Narrative Summary */}
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
+                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800 dark:text-slate-200">
                     {m.content}
                   </div>
 
                   {/* Collapsible SQL & AST Python Audit Drawer */}
                   {m.response &&
                     (m.response.sql_queries.length > 0 || m.response.python_steps.length > 0) && (
-                      <div className="rounded-lg border border-white/[0.08] bg-[#06080F]">
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-white/[0.08] dark:bg-[#06080F]">
                         <button
                           onClick={() =>
                             setOpenDrawer((prev) => ({ ...prev, [m.id]: !prev[m.id] }))
                           }
-                          className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-slate-300 hover:text-white"
+                          className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                         >
                           <span className="flex items-center gap-2 font-mono">
-                            <Terminal className="h-3.5 w-3.5 text-sky-400" />
+                            <Terminal className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                             Inspect Executed SQL &amp; AST-Verified Python
                           </span>
                           {openDrawer[m.id] ? (
@@ -612,27 +612,27 @@ export function CopilotWorkspace({
                         </button>
 
                         {openDrawer[m.id] && (
-                          <div className="space-y-3 border-t border-white/[0.08] p-3.5 font-mono text-xs">
+                          <div className="space-y-3 border-t border-slate-200 p-3.5 font-mono text-xs dark:border-white/[0.08]">
                             {m.response.sql_queries.map((q, idx) => (
                               <div key={idx} className="space-y-1">
-                                <div className="text-[11px] text-amber-400">SQL #{idx + 1}</div>
-                                <pre className="overflow-x-auto rounded bg-[#0D121F] p-2.5 text-slate-200">
+                                <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">SQL #{idx + 1}</div>
+                                <pre className="overflow-x-auto rounded border border-slate-200 bg-white p-2.5 text-slate-800 dark:border-transparent dark:bg-[#0D121F] dark:text-slate-200">
                                   {q.sql}
                                 </pre>
-                                <pre className="max-h-36 overflow-auto rounded bg-[#0D121F]/60 p-2 text-[11px] text-slate-400">
+                                <pre className="max-h-36 overflow-auto rounded bg-slate-100 p-2 text-[11px] text-slate-600 dark:bg-[#0D121F]/60 dark:text-slate-400">
                                   {q.output}
                                 </pre>
                               </div>
                             ))}
                             {m.response.python_steps.map((p, idx) => (
                               <div key={idx} className="space-y-1">
-                                <div className="text-[11px] text-sky-400">
+                                <div className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
                                   AST-Verified Python #{idx + 1}
                                 </div>
-                                <pre className="overflow-x-auto rounded bg-[#0D121F] p-2.5 text-slate-200">
+                                <pre className="overflow-x-auto rounded border border-slate-200 bg-white p-2.5 text-slate-800 dark:border-transparent dark:bg-[#0D121F] dark:text-slate-200">
                                   {p.code}
                                 </pre>
-                                <pre className="max-h-36 overflow-auto rounded bg-[#0D121F]/60 p-2 text-[11px] text-slate-400">
+                                <pre className="max-h-36 overflow-auto rounded bg-slate-100 p-2 text-[11px] text-slate-600 dark:bg-[#0D121F]/60 dark:text-slate-400">
                                   {p.output}
                                 </pre>
                               </div>
@@ -665,11 +665,11 @@ export function CopilotWorkspace({
 
         {/* Layer & Dataset Scope Selector Bar + Composer */}
         <div className="space-y-2">
-          <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] px-3.5 py-2.5">
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <Layers className="h-3 w-3 text-sky-400" />
+                <span className="mr-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                  <Layers className="h-3 w-3 text-sky-600 dark:text-sky-400" />
                   Scope:
                 </span>
                 <button
@@ -677,8 +677,8 @@ export function CopilotWorkspace({
                   onClick={resetScope}
                   className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
                     !hasScope
-                      ? "border-sky-400/40 bg-sky-400/15 text-sky-300"
-                      : "border-white/10 bg-[#06080F] text-slate-400 hover:text-slate-200"
+                      ? "border-sky-400/60 bg-sky-50 text-sky-700 dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-400 dark:hover:text-slate-200"
                   }`}
                 >
                   All Layers
@@ -692,8 +692,8 @@ export function CopilotWorkspace({
                       onClick={() => toggleLayer(layer.layer_name)}
                       className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase transition-colors ${
                         active
-                          ? "border-sky-400/45 bg-sky-400/20 text-sky-200"
-                          : "border-white/10 bg-[#06080F] text-slate-400 hover:border-white/25 hover:text-slate-200"
+                          ? "border-sky-400/60 bg-sky-50 text-sky-700 dark:border-sky-400/45 dark:bg-sky-400/20 dark:text-sky-200"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-400 dark:hover:border-white/25 dark:hover:text-slate-200"
                       }`}
                     >
                       {layer.layer_name}
@@ -703,18 +703,18 @@ export function CopilotWorkspace({
               </div>
 
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#06080F] px-2 py-1">
+                <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 dark:border-white/10 dark:bg-[#06080F]">
                   <Database className="h-3 w-3 text-slate-500" />
                   <select
                     value=""
                     onChange={(e) => addTableScope(e.target.value)}
-                    className="bg-transparent font-mono text-[11px] text-slate-200 outline-none"
+                    className="bg-transparent font-mono text-[11px] text-slate-800 outline-none dark:text-slate-200"
                   >
-                    <option value="" className="bg-[#0D121F]">
+                    <option value="" className="bg-white text-slate-900 dark:bg-[#0D121F] dark:text-slate-100">
                       + Focus Dataset ({visibleTablesForPicker.length})
                     </option>
                     {visibleTablesForPicker.map((t) => (
-                      <option key={t.fqn} value={t.fqn} className="bg-[#0D121F]">
+                      <option key={t.fqn} value={t.fqn} className="bg-white text-slate-900 dark:bg-[#0D121F] dark:text-slate-100">
                         {t.fqn} ({t.rows})
                       </option>
                     ))}
@@ -725,7 +725,7 @@ export function CopilotWorkspace({
                   type="button"
                   onClick={loadScopeOptions}
                   title="Refresh available tables"
-                  className="rounded-lg border border-white/10 bg-[#06080F] p-1.5 text-slate-400 hover:text-white"
+                  className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-400 dark:hover:text-white"
                 >
                   <RefreshCw className="h-3 w-3" />
                 </button>
@@ -734,7 +734,7 @@ export function CopilotWorkspace({
                   <button
                     type="button"
                     onClick={resetScope}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-400/20"
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300 dark:hover:bg-amber-400/20"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Reset to All
@@ -744,14 +744,14 @@ export function CopilotWorkspace({
             </div>
 
             {hasScope && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-2 dark:border-white/[0.06]">
                 {selectedLayers.map((l) => (
                   <span
                     key={`pill-l-${l}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] text-sky-300"
+                    className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300"
                   >
                     layer:{l}
-                    <button type="button" onClick={() => toggleLayer(l)} className="hover:text-white">
+                    <button type="button" onClick={() => toggleLayer(l)} className="hover:text-slate-900 dark:hover:text-white">
                       <X className="h-2.5 w-2.5" />
                     </button>
                   </span>
@@ -759,13 +759,13 @@ export function CopilotWorkspace({
                 {selectedTables.map((t) => (
                   <span
                     key={`pill-t-${t}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300"
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300"
                   >
                     table:{t}
                     <button
                       type="button"
                       onClick={() => setSelectedTables((prev) => prev.filter((item) => item !== t))}
-                      className="hover:text-white"
+                      className="hover:text-slate-900 dark:hover:text-white"
                     >
                       <X className="h-2.5 w-2.5" />
                     </button>
@@ -780,7 +780,7 @@ export function CopilotWorkspace({
               e.preventDefault();
               sendPrompt(input);
             }}
-            className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0D121F] p-2"
+            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none"
           >
             <input
               value={input}
@@ -790,7 +790,7 @@ export function CopilotWorkspace({
                   ? "Ask Co-Pilot within your active scope..."
                   : "Ask Quarry Co-Pilot about your tables, trends, anomalies, or AutoML..."
               }
-              className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500"
+              className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
             <MagneticButton type="submit" disabled={loading || !input.trim()} className="px-4 py-2">
               <Send className="h-3.5 w-3.5" />

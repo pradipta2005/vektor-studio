@@ -153,7 +153,9 @@ export default function LoginPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
     } finally {
-      setLoading(false);
+      if (!redirectedRef.current) {
+        setLoading(false);
+      }
     }
   };
 

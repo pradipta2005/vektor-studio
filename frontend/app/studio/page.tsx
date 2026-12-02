@@ -349,27 +349,28 @@ export default function StudioWorkbenchPage() {
   const monogramColor = isMonogram ? userAvatar.replace("monogram:", "") || "#38BDF8" : "#38BDF8";
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Collapsible 240px Sidebar */}
+    <div className="flex h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Collapsible Fixed Full-Height Sidebar */}
       <aside
-        className={`flex shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-all duration-200 ease-editorial ${
+        className={`flex h-full shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all duration-200 ease-editorial ${
           collapsed ? "w-16" : "w-60"
         }`}
       >
-        <div>
+        {/* Top Zone: Brand Logo, Collapse Toggle & Project Switcher */}
+        <div className="shrink-0 p-3 pb-1">
           {/* Brand Row */}
-          <div className="mb-3 flex items-center justify-between border-b border-white/[0.08] pb-3">
+          <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
             <Link href="/" className="flex items-center gap-2 overflow-hidden">
               <QuarryLogo className="h-7 w-7 shrink-0" />
               {!collapsed && (
-                <span className="truncate text-sm font-bold tracking-tight text-slate-50">
+                <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
                   Quarry
                 </span>
               )}
             </Link>
             <button
               onClick={() => setCollapsed((p) => !p)}
-              className="rounded-md p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
               title="Toggle Sidebar"
             >
               {collapsed ? (
@@ -381,22 +382,22 @@ export default function StudioWorkbenchPage() {
           </div>
 
           {/* Project Switcher Dropdown */}
-          <div className="relative mb-3">
+          <div className="relative mb-1">
             <button
               onClick={() =>
                 collapsed ? setManageProjectsOpen(true) : setProjDropdownOpen((p) => !p)
               }
               title={activeProject?.name || "Switch Project"}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#0D121F] px-2.5 py-2 text-left transition-colors hover:border-sky-400/40"
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left shadow-sm transition-colors hover:border-sky-400/60 dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none dark:hover:border-sky-400/40"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <FolderGit2 className="h-4 w-4 shrink-0 text-sky-400" />
+                <FolderGit2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
                 {!collapsed && (
                   <div className="min-w-0">
                     <div className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
                       Project
                     </div>
-                    <div className="truncate text-xs font-semibold text-slate-100">
+                    <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {activeProject?.name || "Default Workspace"}
                     </div>
                   </div>
@@ -406,7 +407,7 @@ export default function StudioWorkbenchPage() {
             </button>
 
             {projDropdownOpen && !collapsed && (
-              <div className="absolute right-0 left-0 z-40 mt-1.5 rounded-xl border border-white/10 bg-[#0D121F] p-1.5 shadow-2xl">
+              <div className="absolute right-0 left-0 z-40 mt-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0D121F] dark:shadow-2xl">
                 <div className="max-h-48 space-y-0.5 overflow-y-auto">
                   {projects.map((p) => {
                     const isActive = p.id === activeProjectId;
@@ -416,8 +417,8 @@ export default function StudioWorkbenchPage() {
                         onClick={() => handleSwitchProject(p.id)}
                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
                           isActive
-                            ? "bg-sky-400/15 font-semibold text-sky-300"
-                            : "text-slate-300 hover:bg-white/[0.05]"
+                            ? "bg-sky-50 font-semibold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"
+                            : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.05]"
                         }`}
                       >
                         <span className="truncate">{p.name}</span>
@@ -427,13 +428,13 @@ export default function StudioWorkbenchPage() {
                   })}
                 </div>
 
-                <div className="mt-1.5 space-y-1 border-t border-white/[0.08] pt-1.5">
+                <div className="mt-1.5 space-y-1 border-t border-slate-200 pt-1.5 dark:border-white/[0.08]">
                   <button
                     onClick={() => {
                       setProjDropdownOpen(false);
                       setNewProjModalOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/10"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-sky-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-400/10"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     + New Project
@@ -443,7 +444,7 @@ export default function StudioWorkbenchPage() {
                       setProjDropdownOpen(false);
                       setManageProjectsOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-200"
                   >
                     <Settings2 className="h-3.5 w-3.5" />
                     Manage / Delete Projects
@@ -452,7 +453,10 @@ export default function StudioWorkbenchPage() {
               </div>
             )}
           </div>
+        </div>
 
+        {/* Middle Zone: Scrollable Navigation Items */}
+        <div className="flex-1 overflow-y-auto px-3 py-2">
           <StudioDockSidebar
             items={STUDIO_NAV}
             activeId={activeWs}
@@ -461,8 +465,8 @@ export default function StudioWorkbenchPage() {
           />
         </div>
 
-        {/* User Account Footer Card */}
-        <div className="border-t border-white/[0.08] pt-3">
+        {/* Bottom Zone: Anchored User Account Profile Card & Sign Out */}
+        <div className="mt-auto shrink-0 border-t border-[var(--border-subtle)] p-3">
           {collapsed ? (
             <div className="flex flex-col items-center gap-2">
               <Link href="/studio/account" title={`${userDisplayName} — Account Settings`}>
@@ -478,21 +482,21 @@ export default function StudioWorkbenchPage() {
                   <img
                     src={userAvatar}
                     alt={userDisplayName}
-                    className="h-8 w-8 rounded-full border border-white/15 object-cover"
+                    className="h-8 w-8 rounded-full border border-slate-300 object-cover dark:border-white/15"
                   />
                 )}
               </Link>
               <button
                 onClick={handleSignOut}
                 title="Sign Out"
-                className="rounded-md p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                className="rounded-md p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-500 dark:hover:text-rose-400"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0D121F] p-2.5">
-              <Link href="/studio/account" className="flex min-w-0 flex-1 items-center gap-2.5 group">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
+              <Link href="/studio/account" className="group flex min-w-0 flex-1 items-center gap-2.5">
                 {isMonogram ? (
                   <div
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold text-[#06080F]"
@@ -505,11 +509,11 @@ export default function StudioWorkbenchPage() {
                   <img
                     src={userAvatar}
                     alt={userDisplayName}
-                    className="h-8 w-8 shrink-0 rounded-full border border-white/15 object-cover"
+                    className="h-8 w-8 shrink-0 rounded-full border border-slate-300 object-cover dark:border-white/15"
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-semibold text-slate-100 group-hover:text-sky-300">
+                  <div className="truncate text-xs font-semibold text-slate-900 group-hover:text-sky-600 dark:text-slate-100 dark:group-hover:text-sky-300">
                     {userDisplayName}
                   </div>
                   <div className="truncate font-mono text-[10px] text-slate-500">{userEmail}</div>
@@ -518,7 +522,7 @@ export default function StudioWorkbenchPage() {
               <button
                 onClick={handleSignOut}
                 title="Sign Out"
-                className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400"
+                className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-rose-500/15 hover:text-rose-500 dark:hover:text-rose-400"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
@@ -528,7 +532,7 @@ export default function StudioWorkbenchPage() {
       </aside>
 
       {/* Main Studio Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Workspace Command Header */}
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-6 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-2">
@@ -598,7 +602,13 @@ export default function StudioWorkbenchPage() {
         </header>
 
         {/* Animated Workspace Container keyed by (activeWs, activeProjectId) */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main
+          className={
+            activeWs === "copilot"
+              ? "flex-1 overflow-hidden p-6"
+              : "flex-1 overflow-y-auto overflow-x-hidden p-6"
+          }
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeWs}-${activeProjectId || "default"}`}
@@ -606,6 +616,7 @@ export default function StudioWorkbenchPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className={activeWs === "copilot" ? "h-full" : undefined}
             >
               {activeWs === "overview" && (
                 <ProjectOverviewWorkspace
@@ -656,9 +667,9 @@ export default function StudioWorkbenchPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed right-6 bottom-6 z-50 flex items-center gap-2 rounded-lg border border-sky-400/35 bg-[#0D121F] px-4 py-2.5 text-xs font-medium text-slate-100 shadow-xl"
+            className="fixed right-6 bottom-6 z-50 flex items-center gap-2 rounded-lg border border-sky-300 bg-white px-4 py-2.5 text-xs font-medium text-slate-900 shadow-xl dark:border-sky-400/35 dark:bg-[#0D121F] dark:text-slate-100"
           >
-            <Check className="h-3.5 w-3.5 text-emerald-400" />
+            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             {toastMsg}
           </motion.div>
         )}
@@ -671,37 +682,37 @@ export default function StudioWorkbenchPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm dark:bg-black/70"
           >
             <motion.form
               onSubmit={handleCreateProject}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0D121F] p-6 shadow-2xl"
+              className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#0D121F]"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                  <FolderGit2 className="h-4 w-4 text-sky-400" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <FolderGit2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   Create Isolated Project Workspace
                 </div>
                 <button
                   type="button"
                   onClick={() => setNewProjModalOpen(false)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
                 Each project gets an isolated DuckDB Lakehouse file, custom Medallion layers, Live
                 Pulse boards, Flows, and Co-Pilot conversation history.
               </p>
 
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Project Name
                   </label>
                   <input
@@ -709,11 +720,11 @@ export default function StudioWorkbenchPage() {
                     value={newProjName}
                     onChange={(e) => setNewProjName(e.target.value)}
                     placeholder="Q4 Revenue Forecasting"
-                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100 dark:focus:border-sky-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Description (Optional)
                   </label>
                   <textarea
@@ -721,7 +732,7 @@ export default function StudioWorkbenchPage() {
                     value={newProjDesc}
                     onChange={(e) => setNewProjDesc(e.target.value)}
                     placeholder="Enterprise regional sales & margin analytics..."
-                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-400"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100 dark:focus:border-sky-400"
                   />
                 </div>
               </div>
@@ -730,7 +741,7 @@ export default function StudioWorkbenchPage() {
                 <button
                   type="button"
                   onClick={() => setNewProjModalOpen(false)}
-                  className="rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-300"
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.04]"
                 >
                   Cancel
                 </button>
@@ -750,17 +761,17 @@ export default function StudioWorkbenchPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/75"
           >
             <motion.div
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#0D121F] p-6 shadow-2xl"
+              className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#0D121F]"
             >
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                  <Settings2 className="h-4 w-4 text-sky-400" />
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-white/[0.08]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <Settings2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   Manage Projects ({projects.length})
                 </div>
                 <button
@@ -769,7 +780,7 @@ export default function StudioWorkbenchPage() {
                     setConfirmDeleteProjId(null);
                     setEditingProjId(null);
                   }}
-                  className="text-slate-400 hover:text-white"
+                  className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -784,7 +795,7 @@ export default function StudioWorkbenchPage() {
                   return (
                     <div
                       key={p.id}
-                      className="rounded-xl border border-white/[0.08] bg-[#06080F] p-3"
+                      className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/[0.08] dark:bg-[#06080F]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         {isEditing ? (
@@ -792,18 +803,18 @@ export default function StudioWorkbenchPage() {
                             <input
                               value={editingProjName}
                               onChange={(e) => setEditingProjName(e.target.value)}
-                              className="flex-1 rounded border border-sky-400/40 bg-[#0D121F] px-2.5 py-1 text-xs text-slate-100 outline-none"
+                              className="flex-1 rounded border border-sky-400/60 bg-white px-2.5 py-1 text-xs text-slate-900 outline-none dark:border-sky-400/40 dark:bg-[#0D121F] dark:text-slate-100"
                             />
                             <button
                               onClick={() => handleRenameProject(p.id)}
                               disabled={busyProj}
-                              className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-[#06080F]"
+                              className="preserve-white rounded bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-500"
                             >
                               Save
                             </button>
                             <button
                               onClick={() => setEditingProjId(null)}
-                              className="text-xs text-slate-400"
+                              className="text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                             >
                               Cancel
                             </button>
@@ -812,11 +823,11 @@ export default function StudioWorkbenchPage() {
                           <>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="truncate text-xs font-semibold text-slate-100">
+                                <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                                   {p.name}
                                 </span>
                                 {isActive && (
-                                  <span className="rounded-full bg-sky-400/15 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                                  <span className="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
                                     Active
                                   </span>
                                 )}
@@ -835,7 +846,7 @@ export default function StudioWorkbenchPage() {
                                     handleSwitchProject(p.id);
                                     setManageProjectsOpen(false);
                                   }}
-                                  className="rounded border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:border-sky-400/40"
+                                  className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700 hover:border-sky-400/50 dark:border-white/10 dark:bg-transparent dark:text-slate-300 dark:hover:border-sky-400/40"
                                 >
                                   Open
                                 </button>
@@ -845,13 +856,13 @@ export default function StudioWorkbenchPage() {
                                   setEditingProjId(p.id);
                                   setEditingProjName(p.name);
                                 }}
-                                className="rounded border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:border-white/25"
+                                className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-transparent dark:text-slate-300 dark:hover:border-white/25"
                               >
                                 Rename
                               </button>
                               <button
                                 onClick={() => setConfirmDeleteProjId(isDeleting ? null : p.id)}
-                                className="rounded p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                                className="rounded p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-500 dark:hover:text-rose-400"
                                 title="Delete Project"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -862,12 +873,12 @@ export default function StudioWorkbenchPage() {
                       </div>
 
                       {isDeleting && (
-                        <div className="mt-3 rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 text-xs">
-                          <div className="flex items-center gap-1.5 font-semibold text-rose-300">
-                            <AlertTriangle className="h-4 w-4 text-rose-400" />
+                        <div className="mt-3 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs dark:border-rose-500/35 dark:bg-rose-500/10">
+                          <div className="flex items-center gap-1.5 font-semibold text-rose-700 dark:text-rose-300">
+                            <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                             Permanent Cascading Project Deletion
                           </div>
-                          <p className="mt-1 text-[11px] leading-relaxed text-rose-200/90">
+                          <p className="mt-1 text-[11px] leading-relaxed text-rose-700/90 dark:text-rose-200/90">
                             Deleting &ldquo;{p.name}&rdquo; permanently removes all its DuckDB
                             datasets, Supabase Storage uploads, Live Pulse dashboards, Flow Engine
                             pipelines, and Co-Pilot chat history.
@@ -875,14 +886,14 @@ export default function StudioWorkbenchPage() {
                           <div className="mt-2.5 flex justify-end gap-2">
                             <button
                               onClick={() => setConfirmDeleteProjId(null)}
-                              className="rounded border border-white/15 px-3 py-1 text-[11px] text-slate-300"
+                              className="rounded border border-slate-300 bg-white px-3 py-1 text-[11px] text-slate-700 dark:border-white/15 dark:bg-transparent dark:text-slate-300"
                             >
                               Cancel
                             </button>
                             <button
                               onClick={() => handleDeleteProject(p.id)}
                               disabled={busyProj}
-                              className="rounded bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                              className="preserve-white rounded bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
                             >
                               {busyProj ? "Deleting..." : "Confirm Permanent Delete"}
                             </button>
@@ -894,20 +905,20 @@ export default function StudioWorkbenchPage() {
                 })}
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-4">
+              <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-white/[0.08]">
                 <button
                   onClick={() => {
                     setManageProjectsOpen(false);
                     setNewProjModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:text-sky-300"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 hover:text-sky-500 dark:text-sky-400 dark:hover:text-sky-300"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   New Project
                 </button>
                 <button
                   onClick={() => setManageProjectsOpen(false)}
-                  className="rounded-lg border border-white/10 px-4 py-1.5 text-xs text-slate-300"
+                  className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.04]"
                 >
                   Done
                 </button>

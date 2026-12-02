@@ -47,27 +47,27 @@ interface EditableStep {
 const LAYER_STYLES: Record<string, { border: string; text: string; pill: string }> = {
   bronze: {
     border: "border-t-amber-500",
-    text: "text-amber-400",
-    pill: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+    text: "text-amber-600 dark:text-amber-400",
+    pill: "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300",
   },
   silver: {
-    border: "border-t-sky-400",
-    text: "text-sky-400",
-    pill: "border-sky-400/30 bg-sky-400/10 text-sky-300",
+    border: "border-t-sky-500 dark:border-t-sky-400",
+    text: "text-sky-600 dark:text-sky-400",
+    pill: "border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300",
   },
   gold: {
-    border: "border-t-emerald-400",
-    text: "text-emerald-400",
-    pill: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+    border: "border-t-emerald-500 dark:border-t-emerald-400",
+    text: "text-emerald-600 dark:text-emerald-400",
+    pill: "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300",
   },
 };
 
 function getLayerStyle(layerName: string) {
   return (
     LAYER_STYLES[layerName.toLowerCase()] || {
-      border: "border-t-violet-400",
-      text: "text-violet-400",
-      pill: "border-violet-400/30 bg-violet-400/10 text-violet-300",
+      border: "border-t-violet-500 dark:border-t-violet-400",
+      text: "text-violet-600 dark:text-violet-400",
+      pill: "border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300",
     }
   );
 }
@@ -356,25 +356,25 @@ export function DataVaultWorkspace({
           }}
           className={`flex flex-col justify-between rounded-xl border border-dashed p-5 transition-colors lg:col-span-2 ${
             dragOver
-              ? "border-sky-400 bg-sky-400/10"
-              : "border-white/15 bg-[#0D121F] hover:border-sky-400/40"
+              ? "border-sky-400 bg-sky-50 dark:bg-sky-400/10"
+              : "border-slate-300 bg-white shadow-sm hover:border-sky-400/60 dark:border-white/15 dark:bg-[#0D121F] dark:shadow-none dark:hover:border-sky-400/40"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg border border-sky-400/25 bg-sky-400/10 p-2.5 text-sky-400">
+              <div className="rounded-lg border border-sky-300 bg-sky-50 p-2.5 text-sky-600 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-400">
                 <UploadCloud className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-100">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Ingest Raw Files to Bronze &amp; Auto-Clean
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Drag &amp; drop CSV, JSON, Parquet, or Excel — Transformation Studio opens automatically.
                 </p>
               </div>
             </div>
-            <label className="cursor-pointer rounded-lg border border-white/15 bg-[#06080F] px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-sky-400/50">
+            <label className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-sky-400/60 hover:bg-slate-100 dark:border-white/15 dark:bg-[#06080F] dark:text-slate-200 dark:hover:border-sky-400/50">
               {busy === "upload" ? "Ingesting..." : "Browse Files"}
               <input
                 type="file"
@@ -387,13 +387,13 @@ export function DataVaultWorkspace({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#0D121F] p-5">
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
               <Sparkles className="h-4 w-4" />
               One-Click Sandbox Data
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Seed multi-table E-Commerce Orders, Customers &amp; Inventory across Medallion stages.
             </p>
           </div>
@@ -408,16 +408,16 @@ export function DataVaultWorkspace({
       </div>
 
       {/* Horizontal Medallion & Custom Layers Pipeline Bar */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-            <Layers className="h-4 w-4 text-sky-400" />
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <Layers className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             Medallion Architecture Pipeline ({layers.length} Layers)
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => refresh(selectedTable)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-1.5 text-xs text-slate-300 hover:border-white/25"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-300 dark:hover:border-white/25"
             >
               <RefreshCw className="h-3 w-3" />
               Refresh
@@ -428,7 +428,7 @@ export function DataVaultWorkspace({
                 setNewLayerOrder(maxOrder + 1);
                 setLayerModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-400/10 px-3 py-1.5 text-xs font-medium text-sky-300 transition-colors hover:bg-sky-400/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100 dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/20"
             >
               <Plus className="h-3.5 w-3.5" /> Add Layer
             </button>
@@ -445,7 +445,7 @@ export function DataVaultWorkspace({
             return (
               <React.Fragment key={layer.layer_name}>
                 <div
-                  className={`min-w-[215px] flex-1 rounded-xl border border-white/[0.08] border-t-2 ${style.border} bg-[#06080F] p-3.5`}
+                  className={`min-w-[215px] flex-1 rounded-xl border border-slate-200 border-t-2 ${style.border} bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-[#06080F]`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className={`font-mono text-[11px] font-semibold uppercase ${style.text}`}>
@@ -455,7 +455,7 @@ export function DataVaultWorkspace({
                       {tables.length} tbls
                     </span>
                   </div>
-                  <div className="mt-1.5 font-mono text-2xl font-bold text-slate-50">
+                  <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 dark:text-slate-50">
                     <AnimatedCounter value={totalRows} />{" "}
                     <span className="text-[11px] font-normal text-slate-500">rows</span>
                   </div>
@@ -465,7 +465,7 @@ export function DataVaultWorkspace({
                   {tables.length > 0 && nextLayer && (
                     <button
                       onClick={() => openTransformStudio(tables[0].fqn, nextLayer)}
-                      className={`mt-3 inline-flex w-full items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:brightness-110 ${style.pill}`}
+                      className={`mt-3 inline-flex w-full items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:brightness-95 dark:hover:brightness-110 ${style.pill}`}
                     >
                       <Wand2 className="h-3 w-3" />
                       Transform → {nextLayer}
@@ -474,7 +474,7 @@ export function DataVaultWorkspace({
                 </div>
 
                 {idx < layers.length - 1 && (
-                  <div className="flex shrink-0 items-center text-slate-600">
+                  <div className="flex shrink-0 items-center text-slate-400 dark:text-slate-600">
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 )}
@@ -486,9 +486,9 @@ export function DataVaultWorkspace({
 
       {/* Schema Tree + Profiling Inspector */}
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-4 lg:col-span-4">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <Database className="h-3.5 w-3.5 text-sky-400" />
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none lg:col-span-4">
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <Database className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
             Data Vault Schema Tree
           </div>
 
@@ -502,10 +502,10 @@ export function DataVaultWorkspace({
                     <span>
                       {layer.layer_name} ({items.length})
                     </span>
-                    <span className="text-[10px] text-slate-600">Order {layer.layer_order}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-600">Order {layer.layer_order}</span>
                   </div>
                   {items.length === 0 ? (
-                    <p className="px-2 text-xs text-slate-600">No tables yet</p>
+                    <p className="px-2 text-xs text-slate-500 dark:text-slate-600">No tables yet</p>
                   ) : (
                     <div className="space-y-1">
                       {items.map((tbl) => {
@@ -515,8 +515,8 @@ export function DataVaultWorkspace({
                             key={tbl.fqn}
                             className={`group flex items-center justify-between rounded-lg px-2 py-1.5 transition-colors ${
                               active
-                                ? "border border-sky-400/35 bg-sky-400/10 text-sky-200"
-                                : "text-slate-300 hover:bg-white/[0.04]"
+                                ? "border border-sky-400/50 bg-sky-50 text-sky-700 dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-sky-200"
+                                : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.04]"
                             }`}
                           >
                             <button
@@ -532,7 +532,7 @@ export function DataVaultWorkspace({
                               <button
                                 onClick={() => openTransformStudio(tbl.fqn)}
                                 title={`Transform ${tbl.fqn}`}
-                                className="rounded p-1 text-slate-500 hover:bg-sky-400/15 hover:text-sky-300"
+                                className="rounded p-1 text-slate-400 hover:bg-sky-400/15 hover:text-sky-600 dark:text-slate-500 dark:hover:text-sky-300"
                               >
                                 <Wand2 className="h-3 w-3" />
                               </button>
@@ -540,7 +540,7 @@ export function DataVaultWorkspace({
                                 onClick={() => requestDeleteConfirm(tbl.fqn)}
                                 disabled={deleteLoading}
                                 title={`Delete ${tbl.fqn} & downstream tables`}
-                                className="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                                className="rounded p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
                               >
                                 <Trash2 className="h-3 w-3" />
                               </button>
@@ -556,17 +556,17 @@ export function DataVaultWorkspace({
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-4 lg:col-span-8">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none lg:col-span-8">
           {!data || busy === "inspect" ? (
             <WorkspaceSkeleton rows={4} />
           ) : data?.selected ? (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-white/[0.08]">
                 <div>
-                  <div className="font-mono text-sm font-semibold text-slate-100">
+                  <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {data.selected.fqn}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-400">
+                  <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     {data.selected.profiling.length} columns inspected
                   </div>
                 </div>
@@ -574,20 +574,20 @@ export function DataVaultWorkspace({
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => openTransformStudio(data.selected!.fqn)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/10 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/20"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-100 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/20"
                   >
                     <Wand2 className="h-3.5 w-3.5" />
                     Transform
                   </button>
                   <button
                     onClick={() => requestDeleteConfirm(data.selected!.fqn)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete
                   </button>
 
-                  <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#06080F] p-1">
+                  <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-white/[0.08] dark:bg-[#06080F]">
                     {(
                       [
                         { id: "profiling", label: "Profiling" },
@@ -600,8 +600,8 @@ export function DataVaultWorkspace({
                         onClick={() => setActiveTab(t.id)}
                         className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                           activeTab === t.id
-                            ? "bg-sky-400/15 text-sky-300"
-                            : "text-slate-400 hover:text-slate-200"
+                            ? "bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"
+                            : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                         }`}
                       >
                         {t.label}
@@ -614,7 +614,7 @@ export function DataVaultWorkspace({
               <div className="mt-4 max-h-[380px] overflow-auto">
                 {activeTab === "profiling" && (
                   <table className="w-full text-left font-mono text-xs">
-                    <thead className="border-b border-white/[0.08] text-slate-400">
+                    <thead className="border-b border-slate-200 text-slate-600 dark:border-white/[0.08] dark:text-slate-400">
                       <tr>
                         <th className="py-2 pr-3">Column</th>
                         <th className="py-2 pr-3">Type</th>
@@ -624,15 +624,15 @@ export function DataVaultWorkspace({
                         <th className="py-2">Max</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05] text-slate-200">
+                    <tbody className="divide-y divide-slate-100 text-slate-800 dark:divide-white/[0.05] dark:text-slate-200">
                       {data.selected.profiling.map((col) => (
                         <tr key={col.Column}>
-                          <td className="py-2 pr-3 font-semibold text-sky-300">{col.Column}</td>
-                          <td className="py-2 pr-3 text-slate-400">{col.Type}</td>
+                          <td className="py-2 pr-3 font-semibold text-sky-600 dark:text-sky-300">{col.Column}</td>
+                          <td className="py-2 pr-3 text-slate-500 dark:text-slate-400">{col.Type}</td>
                           <td className="py-2 pr-3">{col["Null %"]}%</td>
                           <td className="py-2 pr-3">{col.Distinct}</td>
-                          <td className="py-2 pr-3 text-slate-400">{col.Min}</td>
-                          <td className="py-2 text-slate-400">{col.Max}</td>
+                          <td className="py-2 pr-3 text-slate-500 dark:text-slate-400">{col.Min}</td>
+                          <td className="py-2 text-slate-500 dark:text-slate-400">{col.Max}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -641,7 +641,7 @@ export function DataVaultWorkspace({
 
                 {activeTab === "preview" && data.selected.preview.length > 0 && (
                   <table className="w-full text-left font-mono text-xs">
-                    <thead className="border-b border-white/[0.08] text-slate-400">
+                    <thead className="border-b border-slate-200 text-slate-600 dark:border-white/[0.08] dark:text-slate-400">
                       <tr>
                         {Object.keys(data.selected.preview[0]).map((k) => (
                           <th key={k} className="whitespace-nowrap py-2 pr-4">
@@ -650,7 +650,7 @@ export function DataVaultWorkspace({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05] text-slate-300">
+                    <tbody className="divide-y divide-slate-100 text-slate-800 dark:divide-white/[0.05] dark:text-slate-300">
                       {data.selected.preview.slice(0, 25).map((row, i) => (
                         <tr key={i}>
                           {Object.values(row).map((val, j) => (
@@ -666,19 +666,19 @@ export function DataVaultWorkspace({
 
                 {activeTab === "lineage" && (
                   <table className="w-full text-left font-mono text-xs">
-                    <thead className="border-b border-white/[0.08] text-slate-400">
+                    <thead className="border-b border-slate-200 text-slate-600 dark:border-white/[0.08] dark:text-slate-400">
                       <tr>
                         <th className="py-2 pr-3">Target Column</th>
                         <th className="py-2 pr-3">Source</th>
                         <th className="py-2">Transformation Rule</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05] text-slate-300">
+                    <tbody className="divide-y divide-slate-100 text-slate-800 dark:divide-white/[0.05] dark:text-slate-300">
                       {data.selected.column_lineage.map((row, idx) => (
                         <tr key={idx}>
-                          <td className="py-2 pr-3 text-sky-300">{row["Target Column"]}</td>
-                          <td className="py-2 pr-3 text-slate-400">{row.Source}</td>
-                          <td className="py-2 text-emerald-400">{row["Transformation Rule"]}</td>
+                          <td className="py-2 pr-3 text-sky-600 dark:text-sky-300">{row["Target Column"]}</td>
+                          <td className="py-2 pr-3 text-slate-500 dark:text-slate-400">{row.Source}</td>
+                          <td className="py-2 text-emerald-600 dark:text-emerald-400">{row["Transformation Rule"]}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -688,7 +688,7 @@ export function DataVaultWorkspace({
             </>
           ) : (
             <div className="flex h-64 flex-col items-center justify-center text-center text-sm text-slate-500">
-              <Layers className="mb-2 h-6 w-6 text-slate-600" />
+              <Layers className="mb-2 h-6 w-6 text-slate-400 dark:text-slate-600" />
               Select a table from the schema tree or click &ldquo;Load Sample Enterprise Dataset&rdquo;.
             </div>
           )}
@@ -702,24 +702,24 @@ export function DataVaultWorkspace({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm dark:bg-black/70"
           >
             <motion.form
               onSubmit={handleCreateLayer}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0D121F] p-6 shadow-2xl"
+              className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#0D121F]"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                  <Layers className="h-4 w-4 text-sky-400" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <Layers className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   Create Custom Medallion Layer
                 </div>
                 <button
                   type="button"
                   onClick={() => setLayerModalOpen(false)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -727,7 +727,7 @@ export function DataVaultWorkspace({
 
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Layer Name (e.g. curated, ml_ready, finance_mart)
                   </label>
                   <input
@@ -735,11 +735,11 @@ export function DataVaultWorkspace({
                     value={newLayerName}
                     onChange={(e) => setNewLayerName(e.target.value)}
                     placeholder="curated"
-                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-sky-400"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Pipeline Position Order
                   </label>
                   <input
@@ -748,18 +748,18 @@ export function DataVaultWorkspace({
                     max={50}
                     value={newLayerOrder}
                     onChange={(e) => setNewLayerOrder(Number(e.target.value))}
-                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-sky-400"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Description
                   </label>
                   <input
                     value={newLayerDesc}
                     onChange={(e) => setNewLayerDesc(e.target.value)}
                     placeholder="Feature-engineered datasets ready for ML & BI"
-                    className="w-full rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-400"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -768,7 +768,7 @@ export function DataVaultWorkspace({
                 <button
                   type="button"
                   onClick={() => setLayerModalOpen(false)}
-                  className="rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-300"
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.04]"
                 >
                   Cancel
                 </button>
@@ -788,24 +788,24 @@ export function DataVaultWorkspace({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-sm dark:bg-black/70"
           >
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="flex h-full w-full max-w-2xl flex-col border-l border-white/10 bg-[#0D121F] shadow-2xl"
+              className="flex h-full w-full max-w-2xl flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0D121F]"
             >
               {/* Drawer Header */}
-              <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
+              <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-white/[0.08]">
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                    <Sliders className="h-4 w-4 text-sky-400" />
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <Sliders className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                     Transformation Studio
                   </div>
-                  <div className="mt-0.5 font-mono text-xs text-slate-400">
-                    Source: <span className="text-sky-300">{transformSource}</span>
+                  <div className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                    Source: <span className="text-sky-600 dark:text-sky-300">{transformSource}</span>
                     {transformProfile && (
                       <>
                         {" "}
@@ -818,7 +818,7 @@ export function DataVaultWorkspace({
                 </div>
                 <button
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -827,9 +827,9 @@ export function DataVaultWorkspace({
               {/* Drawer Body */}
               <div className="flex-1 space-y-5 overflow-y-auto p-6">
                 {/* Destination Target Configuration */}
-                <div className="grid gap-3 rounded-xl border border-white/[0.08] bg-[#06080F] p-4 sm:grid-cols-2">
+                <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#06080F] sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                    <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
                       Target Layer
                     </label>
                     <select
@@ -840,7 +840,7 @@ export function DataVaultWorkspace({
                         const base = (transformSource.split(".")[1] || transformSource).replace(/_raw$/, "");
                         setTargetTableName(`${base}_${nextL}`);
                       }}
-                      className="w-full rounded-lg border border-white/10 bg-[#0D121F] px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-sky-400"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-100"
                     >
                       {layers.map((l) => (
                         <option key={l.layer_name} value={l.layer_name}>
@@ -850,33 +850,33 @@ export function DataVaultWorkspace({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                    <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
                       Output Table Name
                     </label>
                     <input
                       value={targetTableName}
                       onChange={(e) => setTargetTableName(e.target.value)}
                       placeholder="sales_clean"
-                      className="w-full rounded-lg border border-white/10 bg-[#0D121F] px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-sky-400"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-100"
                     />
                   </div>
                 </div>
 
                 {transformLoading ? (
-                  <div className="flex items-center justify-center py-12 text-xs text-sky-300">
-                    <span className="mr-2 h-2.5 w-2.5 animate-ping rounded-full bg-sky-400" />
+                  <div className="flex items-center justify-center py-12 text-xs text-sky-600 dark:text-sky-300">
+                    <span className="mr-2 h-2.5 w-2.5 animate-ping rounded-full bg-sky-500 dark:bg-sky-400" />
                     Profiling schema &amp; generating smart recommendations...
                   </div>
                 ) : (
                   <>
                     {/* Auto-Recommended Section */}
                     <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-300">
+                      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-300">
                         <Sparkles className="h-3.5 w-3.5" />
                         Auto-Recommended Cleanups ({recommendedSteps.length})
                       </div>
                       {recommendedSteps.length === 0 && (
-                        <p className="rounded-lg border border-white/[0.06] bg-[#06080F] p-3 text-xs text-slate-400">
+                        <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-white/[0.06] dark:bg-[#06080F] dark:text-slate-400">
                           Dataset already looks clean! Choose any optional transformations below.
                         </p>
                       )}
@@ -901,7 +901,7 @@ export function DataVaultWorkspace({
 
                     {/* Optional Transformations */}
                     <div className="space-y-2.5">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Optional Transformations &amp; Shaping ({optionalSteps.length})
                       </div>
                       {optionalSteps.map((step) => (
@@ -927,18 +927,18 @@ export function DataVaultWorkspace({
               </div>
 
               {/* Drawer Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-6 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-6 py-4 dark:border-white/[0.08]">
                 <button
                   onClick={() => handleApplyTransform(true)}
                   disabled={busy === "transform" || transformLoading}
-                  className="rounded-lg border border-white/15 bg-[#06080F] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-sky-400/60 dark:border-white/15 dark:bg-[#06080F] dark:text-slate-200 dark:hover:border-sky-400/40"
                 >
                   Accept Recommended Defaults
                 </button>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setDrawerOpen(false)}
-                    className="rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-400"
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-xs text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/[0.04]"
                   >
                     Cancel
                   </button>
@@ -963,27 +963,27 @@ export function DataVaultWorkspace({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/75"
           >
             <motion.div
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-[#0D121F] p-6 shadow-2xl"
+              className="w-full max-w-lg rounded-2xl border border-rose-300 bg-white p-6 shadow-2xl dark:border-rose-500/30 dark:bg-[#0D121F]"
             >
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-rose-300">
-                <AlertTriangle className="h-5 w-5 text-rose-400" />
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300">
+                <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                 Confirm Cascading Lineage Deletion
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                Deleting <code className="font-mono text-rose-300">{deletePreview.target}</code> will
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Deleting <code className="font-mono text-rose-600 dark:text-rose-300">{deletePreview.target}</code> will
                 permanently drop it across DuckDB and Supabase.
                 {deletePreview.downstream.length > 0
                   ? " All downstream derived tables below will also be wiped:"
                   : " No downstream derived tables depend on it — upstream sources stay untouched."}
               </p>
 
-              <div className="mt-4 max-h-56 space-y-1.5 overflow-y-auto rounded-xl border border-white/[0.08] bg-[#06080F] p-3">
+              <div className="mt-4 max-h-56 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/[0.08] dark:bg-[#06080F]">
                 {deletePreview.details.map((item, idx) => (
                   <div
                     key={item.fqn}
@@ -993,13 +993,13 @@ export function DataVaultWorkspace({
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${
                           idx === 0
-                            ? "bg-rose-500/20 text-rose-300"
-                            : "bg-amber-500/15 text-amber-300"
+                            ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                            : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
                         }`}
                       >
                         {idx === 0 ? "Target" : "Downstream"}
                       </span>
-                      <span className="text-slate-100">{item.fqn}</span>
+                      <span className="text-slate-900 dark:text-slate-100">{item.fqn}</span>
                     </span>
                     <span className="text-[11px] text-slate-500">{item.rows} rows</span>
                   </div>
@@ -1009,14 +1009,14 @@ export function DataVaultWorkspace({
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   onClick={() => setDeletePreview(null)}
-                  className="rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-300"
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.04]"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmCascadeDelete}
                   disabled={busy === "delete"}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
+                  className="preserve-white inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   {busy === "delete"
@@ -1051,8 +1051,8 @@ function TransformStepCard({
     <div
       className={`rounded-xl border p-3.5 transition-colors ${
         step.enabled
-          ? "border-sky-400/35 bg-[#06080F]"
-          : "border-white/[0.06] bg-[#06080F]/60 opacity-80"
+          ? "border-sky-300 bg-sky-50/40 dark:border-sky-400/35 dark:bg-[#06080F]"
+          : "border-slate-200 bg-slate-50/70 opacity-85 dark:border-white/[0.06] dark:bg-[#06080F]/60 dark:opacity-80"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -1061,32 +1061,32 @@ function TransformStepCard({
             type="checkbox"
             checked={step.enabled}
             onChange={onToggle}
-            className="mt-0.5 h-4 w-4 rounded accent-sky-400"
+            className="mt-0.5 h-4 w-4 rounded accent-sky-500 dark:accent-sky-400"
           />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-100">{step.name}</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">{step.name}</span>
               {step.recommended && (
-                <span className="rounded-full border border-sky-400/35 bg-sky-400/15 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                <span className="rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:border-sky-400/35 dark:bg-sky-400/15 dark:text-sky-300">
                   Recommended
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-[11px] text-slate-400">{step.description}</p>
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">{step.description}</p>
           </div>
         </label>
       </div>
 
       {/* Inline Configurable Controls when Enabled */}
       {step.enabled && (
-        <div className="mt-3 border-t border-white/[0.06] pt-2.5 text-xs">
+        <div className="mt-3 border-t border-slate-200 pt-2.5 text-xs dark:border-white/[0.06]">
           {step.id === "impute_missing" && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-slate-400">Strategy:</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">Strategy:</span>
               <select
                 value={String(step.params.strategy || "median_mode")}
                 onChange={(e) => onParamChange("strategy", e.target.value)}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 <option value="median_mode">Median (Numeric) / Mode (Text)</option>
                 <option value="mean">Mean (Numeric) / Mode (Text)</option>
@@ -1101,18 +1101,18 @@ function TransformStepCard({
               <select
                 value={String(step.params.case || "title")}
                 onChange={(e) => onParamChange("case", e.target.value)}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 <option value="title">Title Case</option>
                 <option value="lower">lowercase</option>
                 <option value="upper">UPPERCASE</option>
               </select>
-              <label className="flex items-center gap-1.5 text-[11px] text-slate-300">
+              <label className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={Boolean(step.params.trim ?? true)}
                   onChange={(e) => onParamChange("trim", e.target.checked)}
-                  className="accent-sky-400"
+                  className="accent-sky-500 dark:accent-sky-400"
                 />
                 Trim whitespace
               </label>
@@ -1124,17 +1124,17 @@ function TransformStepCard({
               <select
                 value={String(step.params.mode || "flag")}
                 onChange={(e) => onParamChange("mode", e.target.value)}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 <option value="flag">Flag in _is_outlier column</option>
                 <option value="remove">Remove outlier rows</option>
               </select>
-              <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <label className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
                 IQR Multiplier:
                 <select
                   value={String(step.params.iqr_multiplier ?? 1.5)}
                   onChange={(e) => onParamChange("iqr_multiplier", Number(e.target.value))}
-                  className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-200"
+                  className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
                 >
                   <option value="1.5">1.5x (Standard)</option>
                   <option value="2.0">2.0x (Moderate)</option>
@@ -1146,11 +1146,11 @@ function TransformStepCard({
 
           {step.id === "normalize_numeric" && (
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400">Method:</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">Method:</span>
               <select
                 value={String(step.params.method || "zscore")}
                 onChange={(e) => onParamChange("method", e.target.value)}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 <option value="zscore">Z-Score Standardization</option>
                 <option value="minmax">Min-Max [0, 1] Scaling</option>
@@ -1163,7 +1163,7 @@ function TransformStepCard({
               <select
                 value={String(step.params.column || columns[0] || "")}
                 onChange={(e) => onParamChange("column", e.target.value)}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 font-mono text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 {columns.map((c) => (
                   <option key={c} value={c}>
@@ -1174,7 +1174,7 @@ function TransformStepCard({
               <select
                 value={String(step.params.operator || ">")}
                 onChange={(e) => onParamChange("operator", e.target.value)}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 font-mono text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 <option value=">">&gt;</option>
                 <option value=">=">&gt;=</option>
@@ -1189,7 +1189,7 @@ function TransformStepCard({
                 value={String(step.params.value ?? "")}
                 onChange={(e) => onParamChange("value", e.target.value)}
                 placeholder="Value"
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 font-mono text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               />
             </div>
           )}
@@ -1211,8 +1211,8 @@ function TransformStepCard({
                     }}
                     className={`rounded px-2 py-0.5 font-mono text-[11px] ${
                       active
-                        ? "border border-sky-400/40 bg-sky-400/15 text-sky-300"
-                        : "border border-white/10 bg-[#0D121F] text-slate-500"
+                        ? "border border-sky-400/60 bg-sky-50 text-sky-700 dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300"
+                        : "border border-slate-200 bg-white text-slate-500 dark:border-white/10 dark:bg-[#0D121F]"
                     }`}
                   >
                     {col}
@@ -1227,7 +1227,7 @@ function TransformStepCard({
               <select
                 value={((step.params.group_by as string[]) || [])[0] || categoricalCols[0] || columns[0] || ""}
                 onChange={(e) => onParamChange("group_by", [e.target.value])}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 font-mono text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 {(categoricalCols.length ? categoricalCols : columns).map((c) => (
                   <option key={c} value={c}>
@@ -1247,7 +1247,7 @@ function TransformStepCard({
                     ((step.params.aggregations as { column: string; agg: string }[]) || [])[0]?.agg || "sum";
                   onParamChange("aggregations", [{ column: e.target.value, agg: curAgg }]);
                 }}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 font-mono text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 {(numericCols.length ? numericCols : columns).map((c) => (
                   <option key={c} value={c}>
@@ -1265,7 +1265,7 @@ function TransformStepCard({
                     "";
                   onParamChange("aggregations", [{ column: curCol, agg: e.target.value }]);
                 }}
-                className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-200"
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
               >
                 <option value="sum">SUM</option>
                 <option value="mean">AVG</option>

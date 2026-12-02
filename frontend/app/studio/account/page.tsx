@@ -211,9 +211,9 @@ export default function AccountProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Top Bar */}
-      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur">
+      <header className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
             <Link
@@ -242,7 +242,8 @@ export default function AccountProfilePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         {/* Read-only Active Compute Engine Card */}
         <div className="vektor-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
           <div className="flex items-start gap-3.5">
@@ -475,7 +476,8 @@ export default function AccountProfilePage() {
             </div>
           </form>
         </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

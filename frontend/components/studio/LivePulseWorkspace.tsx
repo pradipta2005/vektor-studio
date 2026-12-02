@@ -571,12 +571,12 @@ export function LivePulseWorkspace({
   return (
     <div className="space-y-5">
       {/* Saved Dashboards & Persistence Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0D121F] p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={activeDashboardId || ""}
             onChange={(e) => handleLoadDashboard(e.target.value)}
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-sky-400"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-200"
           >
             <option value="">+ Unsaved / New Board ({savedDashboards.length} saved)</option>
             {savedDashboards.map((d) => (
@@ -589,7 +589,7 @@ export function LivePulseWorkspace({
             value={dashboardTitle}
             onChange={(e) => setDashboardTitle(e.target.value)}
             placeholder="Dashboard title..."
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-1.5 text-xs font-semibold text-slate-100 outline-none focus:border-sky-400"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
           />
         </div>
 
@@ -597,7 +597,7 @@ export function LivePulseWorkspace({
           <button
             onClick={handleSaveDashboard}
             disabled={savingDash}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-400/10 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-100 dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/20"
           >
             <Save className="h-3.5 w-3.5" />
             {savingDash ? "Saving..." : activeDashboardId ? "Update Board" : "Save Board"}
@@ -605,7 +605,7 @@ export function LivePulseWorkspace({
           {activeDashboardId && (
             <button
               onClick={handleDeleteDashboard}
-              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20"
+              className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete
@@ -615,7 +615,7 @@ export function LivePulseWorkspace({
       </div>
 
       {/* Top Dataset & Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0D121F] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
         <div className="flex flex-wrap items-center gap-3">
           <select
             value={selectedTable}
@@ -625,7 +625,7 @@ export function LivePulseWorkspace({
               setDateRange(null);
               setNumFilter(null);
             }}
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-sky-400"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
           >
             {availableTables.map((t) => (
               <option key={t} value={t}>
@@ -643,31 +643,31 @@ export function LivePulseWorkspace({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setShowKpiBuilder((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-sky-400/60 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-200 dark:hover:border-sky-400/40"
           >
-            <Plus className="h-3.5 w-3.5 text-sky-400" /> Add KPI Card
+            <Plus className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" /> Add KPI Card
           </button>
           <button
             onClick={() => setShowChartBuilder((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-sky-400/60 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-200 dark:hover:border-sky-400/40"
           >
-            <BarChart3 className="h-3.5 w-3.5 text-sky-400" /> Add Chart
+            <BarChart3 className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" /> Add Chart
           </button>
           <button
             onClick={() => setShowImageBuilder((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-sky-400/60 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-200 dark:hover:border-sky-400/40"
           >
-            <ImageIcon className="h-3.5 w-3.5 text-sky-400" /> Add Image Card
+            <ImageIcon className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" /> Add Image Card
           </button>
           <button
             onClick={() => exportDashboard("json")}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-2 text-xs text-slate-300 hover:border-white/25"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-700 hover:border-slate-300 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/25"
           >
             <Download className="h-3.5 w-3.5" /> JSON
           </button>
           <button
             onClick={() => exportDashboard("md")}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-2 text-xs text-slate-300 hover:border-white/25"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-700 hover:border-slate-300 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/25"
           >
             <Download className="h-3.5 w-3.5" /> .md
           </button>
@@ -676,13 +676,13 @@ export function LivePulseWorkspace({
 
       {/* Global Slicers Ribbon */}
       {biData && (
-        <div className="rounded-xl border border-white/[0.08] bg-[#0D121F] p-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0D121F] dark:shadow-none">
           <div className="mb-3 flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 font-medium text-slate-300">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
+            <span className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               Global Slicers
             </span>
-            <span className="font-mono text-[11px] text-slate-400">
+            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
               Showing {biData.filtered_rows.toLocaleString()} / {biData.total_rows.toLocaleString()} rows
               {loading ? " • updating..." : ""}
             </span>
@@ -690,7 +690,7 @@ export function LivePulseWorkspace({
           <div className="grid gap-3 md:grid-cols-5">
             {slicerCats.map(([col, options]) => (
               <div key={col}>
-                <label className="mb-1 block text-[11px] text-slate-400">{col}</label>
+                <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">{col}</label>
                 <select
                   value={catFilters[col]?.[0] || "__ALL__"}
                   onChange={(e) => {
@@ -700,7 +700,7 @@ export function LivePulseWorkspace({
                       [col]: v === "__ALL__" ? [] : [v],
                     }));
                   }}
-                  className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-sky-400"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-200"
                 >
                   <option value="__ALL__">All ({options.length})</option>
                   {options.map((opt) => (
@@ -714,7 +714,7 @@ export function LivePulseWorkspace({
 
             {firstDateCol && (
               <div>
-                <label className="mb-1 block text-[11px] text-slate-400">{firstDateCol} From</label>
+                <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">{firstDateCol} From</label>
                 <input
                   type="date"
                   value={dateRange?.start || ""}
@@ -725,14 +725,14 @@ export function LivePulseWorkspace({
                       end: dateRange?.end || "",
                     })
                   }
-                  className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-1.5 text-xs text-slate-200"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-200"
                 />
               </div>
             )}
 
             {firstNumEntry && (
               <div>
-                <label className="mb-1 block text-[11px] text-slate-400">
+                <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">
                   Min {firstNumEntry[0]} ({numFilter?.min ?? Math.round(firstNumEntry[1][0])})
                 </label>
                 <input
@@ -747,7 +747,7 @@ export function LivePulseWorkspace({
                       max: firstNumEntry[1][1],
                     })
                   }
-                  className="w-full accent-sky-400"
+                  className="w-full accent-sky-500 dark:accent-sky-400"
                 />
               </div>
             )}
@@ -757,17 +757,17 @@ export function LivePulseWorkspace({
 
       {/* KPI Card Builder */}
       {showKpiBuilder && (
-        <div className="grid gap-3 rounded-xl border border-sky-400/30 bg-[#0D121F] p-4 md:grid-cols-5">
+        <div className="grid gap-3 rounded-xl border border-sky-300 bg-white p-4 shadow-sm dark:border-sky-400/30 dark:bg-[#0D121F] dark:shadow-none md:grid-cols-5">
           <input
             value={kbTitle}
             onChange={(e) => setKbTitle(e.target.value)}
             placeholder="Card Title"
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
           />
           <select
             value={kbMeasure}
             onChange={(e) => setKbMeasure(e.target.value)}
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 font-mono text-xs text-slate-100"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
           >
             {columns.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -776,7 +776,7 @@ export function LivePulseWorkspace({
           <select
             value={kbAgg}
             onChange={(e) => setKbAgg(e.target.value)}
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
           >
             {AGG_OPTIONS.map((a) => (
               <option key={a} value={a}>{a}</option>
@@ -785,7 +785,7 @@ export function LivePulseWorkspace({
           <select
             value={kbFmt}
             onChange={(e) => setKbFmt(e.target.value)}
-            className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
           >
             {FORMAT_OPTIONS.map((f) => (
               <option key={f} value={f}>{f}</option>
@@ -807,62 +807,62 @@ export function LivePulseWorkspace({
 
       {/* Visual & Chart Builder */}
       {showChartBuilder && (
-        <div className="space-y-3 rounded-xl border border-sky-400/30 bg-[#0D121F] p-4">
+        <div className="space-y-3 rounded-xl border border-sky-300 bg-white p-4 shadow-sm dark:border-sky-400/30 dark:bg-[#0D121F] dark:shadow-none">
           <div className="grid gap-3 md:grid-cols-4">
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Chart Type (12 Types)</label>
-              <select value={vbType} onChange={(e) => setVbType(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-2 text-xs text-slate-100">
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Chart Type (12 Types)</label>
+              <select value={vbType} onChange={(e) => setVbType(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                 {CHART_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Chart Title</label>
-              <input value={vbTitle} onChange={(e) => setVbTitle(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-2 text-xs text-slate-100" />
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Chart Title</label>
+              <input value={vbTitle} onChange={(e) => setVbTitle(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">X-Axis / Dimension</label>
-              <select value={vbX} onChange={(e) => setVbX(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-2 font-mono text-xs text-slate-100">
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">X-Axis / Dimension</label>
+              <select value={vbX} onChange={(e) => setVbX(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                 {columns.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Y-Axis / Measure</label>
-              <select value={vbY} onChange={(e) => setVbY(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-2 font-mono text-xs text-slate-100">
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Y-Axis / Measure</label>
+              <select value={vbY} onChange={(e) => setVbY(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                 {columns.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Aggregation</label>
-              <select value={vbAgg} onChange={(e) => setVbAgg(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-2 text-xs text-slate-100">
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Aggregation</label>
+              <select value={vbAgg} onChange={(e) => setVbAgg(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                 {AGG_OPTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Color &amp; Size Field</label>
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Color &amp; Size Field</label>
               <div className="flex gap-1.5">
-                <select value={vbColor} onChange={(e) => setVbColor(e.target.value)} className="w-1/2 rounded-lg border border-white/10 bg-[#06080F] px-2 py-2 font-mono text-xs text-slate-100">
+                <select value={vbColor} onChange={(e) => setVbColor(e.target.value)} className="w-1/2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                   <option value="None">Color: None</option>
                   {columns.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <select value={vbSize} onChange={(e) => setVbSize(e.target.value)} className="w-1/2 rounded-lg border border-white/10 bg-[#06080F] px-2 py-2 font-mono text-xs text-slate-100">
+                <select value={vbSize} onChange={(e) => setVbSize(e.target.value)} className="w-1/2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                   <option value="None">Size: None</option>
                   {columns.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Date Granularity</label>
-              <select value={vbGran} onChange={(e) => setVbGran(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-2 text-xs text-slate-100">
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Date Granularity</label>
+              <select value={vbGran} onChange={(e) => setVbGran(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                 {GRANULARITY_OPTIONS.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Top-N &amp; Width</label>
+              <label className="mb-1 block text-[11px] text-slate-600 dark:text-slate-400">Top-N &amp; Width</label>
               <div className="flex gap-1.5">
-                <select value={vbTopN} onChange={(e) => setVbTopN(e.target.value)} className="w-1/2 rounded-lg border border-white/10 bg-[#06080F] px-2 py-2 text-xs text-slate-100">
+                <select value={vbTopN} onChange={(e) => setVbTopN(e.target.value)} className="w-1/2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                   {TOP_N_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
-                <select value={vbWidth} onChange={(e) => setVbWidth(e.target.value as "half" | "full")} className="w-1/2 rounded-lg border border-white/10 bg-[#06080F] px-2 py-2 text-xs text-slate-100">
+                <select value={vbWidth} onChange={(e) => setVbWidth(e.target.value as "half" | "full")} className="w-1/2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100">
                   <option value="half">Half</option>
                   <option value="full">Full</option>
                 </select>
@@ -871,7 +871,7 @@ export function LivePulseWorkspace({
           </div>
 
           <div className="flex justify-end gap-2">
-            <button onClick={() => setShowChartBuilder(false)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-400">
+            <button onClick={() => setShowChartBuilder(false)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/[0.04]">
               Cancel
             </button>
             <MagneticButton
@@ -904,13 +904,13 @@ export function LivePulseWorkspace({
 
       {/* Image & Media Card Builder */}
       {showImageBuilder && (
-        <div className="space-y-3 rounded-xl border border-sky-400/30 bg-[#0D121F] p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-sky-300">
+        <div className="space-y-3 rounded-xl border border-sky-300 bg-white p-4 shadow-sm dark:border-sky-400/30 dark:bg-[#0D121F] dark:shadow-none">
+          <div className="flex items-center justify-between text-xs font-semibold text-sky-600 dark:text-sky-300">
             <span className="flex items-center gap-1.5">
               <ImageIcon className="h-4 w-4" />
               Add Image / Architecture Diagram Card
             </span>
-            <button onClick={() => setShowImageBuilder(false)} className="text-slate-400 hover:text-white">
+            <button onClick={() => setShowImageBuilder(false)} className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -920,25 +920,25 @@ export function LivePulseWorkspace({
               value={imgTitle}
               onChange={(e) => setImgTitle(e.target.value)}
               placeholder="Card Title (e.g. Company Logo)"
-              className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
             />
             <input
               value={imgUrl}
               onChange={(e) => setImgUrl(e.target.value)}
               placeholder="Paste Image URL (https://...) or drop file below"
-              className="rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
             />
             <div className="flex gap-2">
               <input
                 value={imgCaption}
                 onChange={(e) => setImgCaption(e.target.value)}
                 placeholder="Optional caption..."
-                className="flex-1 rounded-lg border border-white/10 bg-[#06080F] px-3 py-2 text-xs text-slate-100"
+                className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
               />
               <select
                 value={imgWidth}
                 onChange={(e) => setImgWidth(e.target.value as "half" | "full")}
-                className="rounded-lg border border-white/10 bg-[#06080F] px-2 py-2 text-xs text-slate-100"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-xs text-slate-900 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-100"
               >
                 <option value="half">Half</option>
                 <option value="full">Full</option>
@@ -956,7 +956,7 @@ export function LivePulseWorkspace({
                 setShowImageBuilder(false);
               }
             }}
-            className="flex items-center justify-between rounded-lg border border-dashed border-white/15 bg-[#06080F] px-4 py-3 text-xs text-slate-400"
+            className="flex items-center justify-between rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-white/15 dark:bg-[#06080F] dark:text-slate-400"
           >
             <span className="flex items-center gap-2">
               <UploadCloud className="h-4 w-4 text-sky-400" />
@@ -1013,25 +1013,25 @@ export function LivePulseWorkspace({
                   setDraggedKpiId(null);
                   setDropKpiId(null);
                 }}
-                className={`rounded-xl border bg-[#0D121F] p-4 transition-all ${
+                className={`rounded-xl border bg-white p-4 shadow-sm transition-all dark:bg-[#0D121F] dark:shadow-none ${
                   isDropTarget
-                    ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-400/5"
-                    : "border-white/[0.08]"
+                    ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-50 dark:bg-sky-400/5"
+                    : "border-slate-200 dark:border-white/[0.08]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                    <GripVertical className="h-3.5 w-3.5 cursor-grab text-slate-600 hover:text-sky-400" />
+                  <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    <GripVertical className="h-3.5 w-3.5 cursor-grab text-slate-400 hover:text-sky-500 dark:text-slate-600 dark:hover:text-sky-400" />
                     {spec.title}
                   </span>
                   <button
                     onClick={() => setKpis((prev) => prev.filter((item) => item.id !== spec.id))}
-                    className="text-slate-600 hover:text-rose-400"
+                    className="text-slate-400 hover:text-rose-500 dark:text-slate-600 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <div className="mt-2 font-mono text-2xl font-bold text-slate-50">
+                <div className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-slate-50">
                   {valObj?.formatted_value ?? "—"}
                 </div>
               </motion.div>
@@ -1039,17 +1039,17 @@ export function LivePulseWorkspace({
           })}
 
           {pinnedKpis.map((pk) => (
-            <div key={pk.id} className="rounded-xl border border-sky-400/25 bg-[#0D121F] p-4">
+            <div key={pk.id} className="rounded-xl border border-sky-300 bg-white p-4 shadow-sm dark:border-sky-400/25 dark:bg-[#0D121F] dark:shadow-none">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-sky-400">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-sky-600 dark:text-sky-400">
                   {pk.title} &bull; Co-Pilot
                 </span>
-                <button onClick={() => onRemovePinned(pk.id)} className="text-slate-600 hover:text-rose-400">
+                <button onClick={() => onRemovePinned(pk.id)} className="text-slate-400 hover:text-rose-500 dark:text-slate-600 dark:hover:text-rose-400">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="mt-2 font-mono text-2xl font-bold text-slate-50">{pk.value}</div>
-              {pk.delta && <div className="mt-1 text-xs text-slate-400">{pk.delta}</div>}
+              <div className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-slate-50">{pk.value}</div>
+              {pk.delta && <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">{pk.delta}</div>}
             </div>
           ))}
         </div>
@@ -1066,9 +1066,9 @@ export function LivePulseWorkspace({
               readImageFileToCard(file);
             }
           }}
-          className="rounded-xl border border-dashed border-white/10 bg-[#0D121F]/60 p-10 text-center text-sm text-slate-400"
+          className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center text-sm text-slate-600 dark:border-white/10 dark:bg-[#0D121F]/60 dark:text-slate-400"
         >
-          Click <strong className="text-sky-400">Auto-Generate Starter Dashboard</strong> above, use{" "}
+          Click <strong className="text-sky-600 dark:text-sky-400">Auto-Generate Starter Dashboard</strong> above, use{" "}
           <strong>+ Add KPI Card</strong> / <strong>+ Add Chart</strong> / <strong>+ Add Image Card</strong>, or drag an image file right onto the grid.
         </div>
       )}
@@ -1125,19 +1125,19 @@ export function LivePulseWorkspace({
                   setDraggedWidgetKey(null);
                   setDropWidgetKey(null);
                 }}
-                className={`rounded-xl border bg-[#0D121F] p-4 transition-all ${
+                className={`rounded-xl border bg-white p-4 shadow-sm transition-all dark:bg-[#0D121F] dark:shadow-none ${
                   isFull ? "lg:col-span-2" : ""
                 } ${
                   isDropTarget
-                    ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-400/5"
-                    : "border-white/[0.08]"
+                    ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-50 dark:bg-sky-400/5"
+                    : "border-slate-200 dark:border-white/[0.08]"
                 }`}
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-slate-600 hover:text-sky-400" />
+                    <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-slate-400 hover:text-sky-500 dark:text-slate-600 dark:hover:text-sky-400" />
                     <div className="min-w-0">
-                      <h4 className="truncate text-sm font-semibold text-slate-100">{spec.title}</h4>
+                      <h4 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{spec.title}</h4>
                       <span className="font-mono text-[10px] text-slate-500">
                         {spec.chart_type} &bull; {spec.palette || "Cyber Cyan"}
                       </span>
@@ -1149,8 +1149,8 @@ export function LivePulseWorkspace({
                       title="Customize Style"
                       className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
                         styleOpen
-                          ? "bg-sky-400/20 text-sky-300"
-                          : "text-slate-400 hover:bg-white/[0.06] hover:text-sky-300"
+                          ? "bg-sky-100 text-sky-700 dark:bg-sky-400/20 dark:text-sky-300"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-sky-300"
                       }`}
                     >
                       <Palette className="h-3.5 w-3.5" />
@@ -1161,7 +1161,7 @@ export function LivePulseWorkspace({
                         setCharts((prev) => prev.filter((item) => item.id !== spec.id));
                         if (editingChartId === spec.id) setEditingChartId(null);
                       }}
-                      className="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                      className="rounded p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1170,39 +1170,39 @@ export function LivePulseWorkspace({
 
                 {/* Inline Chart & Axis Style Customization Drawer */}
                 {styleOpen && (
-                  <div className="mb-3 space-y-2.5 rounded-lg border border-sky-400/30 bg-[#06080F] p-3 text-xs">
+                  <div className="mb-3 space-y-2.5 rounded-lg border border-sky-300 bg-slate-50 p-3 text-xs dark:border-sky-400/30 dark:bg-[#06080F]">
                     <div className="grid gap-2 sm:grid-cols-3">
                       <div>
-                        <label className="mb-1 block text-[10px] text-slate-400">Chart Title</label>
+                        <label className="mb-1 block text-[10px] text-slate-600 dark:text-slate-400">Chart Title</label>
                         <input
                           value={spec.title}
                           onChange={(e) => updateChartSpec(spec.id, { title: e.target.value })}
-                          className="w-full rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-100 outline-none focus:border-sky-400"
+                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-100 dark:focus:border-sky-400"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[10px] text-slate-400">X-Axis Title</label>
+                        <label className="mb-1 block text-[10px] text-slate-600 dark:text-slate-400">X-Axis Title</label>
                         <input
                           value={spec.x_axis_title || ""}
                           onChange={(e) => updateChartSpec(spec.id, { x_axis_title: e.target.value })}
                           placeholder={spec.x_col}
-                          className="w-full rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-100 outline-none focus:border-sky-400"
+                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-100 dark:focus:border-sky-400"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[10px] text-slate-400">Y-Axis Title</label>
+                        <label className="mb-1 block text-[10px] text-slate-600 dark:text-slate-400">Y-Axis Title</label>
                         <input
                           value={spec.y_axis_title || ""}
                           onChange={(e) => updateChartSpec(spec.id, { y_axis_title: e.target.value })}
                           placeholder={spec.y_col}
-                          className="w-full rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-xs text-slate-100 outline-none focus:border-sky-400"
+                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-100 dark:focus:border-sky-400"
                         />
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] text-slate-400">Palette:</span>
+                        <span className="text-[10px] text-slate-600 dark:text-slate-400">Palette:</span>
                         {(Object.keys(PALETTES) as PaletteName[]).map((pal) => (
                           <button
                             key={pal}
@@ -1210,8 +1210,8 @@ export function LivePulseWorkspace({
                             onClick={() => updateChartSpec(spec.id, { palette: pal })}
                             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] ${
                               (spec.palette || "Cyber Cyan") === pal
-                                ? "border-sky-400 bg-sky-400/15 text-sky-200"
-                                : "border-white/10 bg-[#0D121F] text-slate-400"
+                                ? "border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-400/15 dark:text-sky-200"
+                                : "border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-400"
                             }`}
                           >
                             <span
@@ -1224,19 +1224,19 @@ export function LivePulseWorkspace({
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <label className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                        <label className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
                           <input
                             type="checkbox"
                             checked={spec.show_gridlines !== false}
                             onChange={(e) => updateChartSpec(spec.id, { show_gridlines: e.target.checked })}
-                            className="accent-sky-400"
+                            className="accent-sky-500 dark:accent-sky-400"
                           />
                           Gridlines
                         </label>
                         <select
                           value={spec.width}
                           onChange={(e) => updateChartSpec(spec.id, { width: e.target.value as "half" | "full" })}
-                          className="rounded border border-white/10 bg-[#0D121F] px-2 py-1 text-[11px] text-slate-200"
+                          className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-800 dark:border-white/10 dark:bg-[#0D121F] dark:text-slate-200"
                         >
                           <option value="half">Half Width</option>
                           <option value="full">Full Width</option>
@@ -1251,14 +1251,14 @@ export function LivePulseWorkspace({
                 ) : ch?.table_records ? (
                   <div className="max-h-72 overflow-auto">
                     <table className="w-full text-left font-mono text-xs">
-                      <thead className="border-b border-white/[0.08] text-slate-400">
+                      <thead className="border-b border-slate-200 text-slate-600 dark:border-white/[0.08] dark:text-slate-400">
                         <tr>
                           {Object.keys(ch.table_records[0] || {}).map((k) => (
                             <th key={k} className="py-2 pr-3">{k}</th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.05] text-slate-200">
+                      <tbody className="divide-y divide-slate-100 text-slate-800 dark:divide-white/[0.05] dark:text-slate-200">
                         {ch.table_records.map((row, rIdx) => (
                           <tr key={rIdx}>
                             {Object.values(row).map((v, cIdx) => (
@@ -1312,21 +1312,21 @@ export function LivePulseWorkspace({
                   setDraggedWidgetKey(null);
                   setDropWidgetKey(null);
                 }}
-                className={`rounded-xl border bg-[#0D121F] p-4 transition-all ${
+                className={`rounded-xl border bg-white p-4 shadow-sm transition-all dark:bg-[#0D121F] dark:shadow-none ${
                   isFull ? "lg:col-span-2" : ""
                 } ${
                   isDropTarget
-                    ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-400/5"
-                    : "border-white/[0.08]"
+                    ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-50 dark:bg-sky-400/5"
+                    : "border-slate-200 dark:border-white/[0.08]"
                 }`}
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-slate-600 hover:text-sky-400" />
+                    <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-slate-400 hover:text-sky-500 dark:text-slate-600 dark:hover:text-sky-400" />
                     <div className="min-w-0">
-                      <h4 className="truncate text-sm font-semibold text-slate-100">{card.title}</h4>
+                      <h4 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{card.title}</h4>
                       {card.caption && (
-                        <p className="truncate text-[11px] text-slate-400">{card.caption}</p>
+                        <p className="truncate text-[11px] text-slate-600 dark:text-slate-400">{card.caption}</p>
                       )}
                     </div>
                   </div>
@@ -1342,7 +1342,7 @@ export function LivePulseWorkspace({
                         )
                       }
                       title="Toggle Half/Full Width"
-                      className="rounded p-1 text-slate-400 hover:bg-white/[0.06] hover:text-sky-300"
+                      className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-sky-300"
                     >
                       {isFull ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                     </button>
@@ -1350,14 +1350,14 @@ export function LivePulseWorkspace({
                       onClick={() =>
                         setImageCards((prev) => prev.filter((im) => im.id !== card.id))
                       }
-                      className="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                      className="rounded p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="flex max-h-80 items-center justify-center overflow-hidden rounded-lg border border-white/[0.06] bg-[#06080F] p-2">
+                <div className="flex max-h-80 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-white/[0.06] dark:bg-[#06080F]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={card.image_url}
@@ -1398,25 +1398,25 @@ export function LivePulseWorkspace({
                 setDraggedWidgetKey(null);
                 setDropWidgetKey(null);
               }}
-              className={`rounded-xl border bg-[#0D121F] p-4 transition-all ${
+              className={`rounded-xl border bg-white p-4 shadow-sm transition-all dark:bg-[#0D121F] dark:shadow-none ${
                 isDropTarget
-                  ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-400/5"
-                  : "border-sky-400/25"
+                  ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-50 dark:bg-sky-400/5"
+                  : "border-sky-300 dark:border-sky-400/25"
               }`}
             >
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <GripVertical className="h-4 w-4 cursor-grab text-slate-600 hover:text-sky-400" />
+                  <GripVertical className="h-4 w-4 cursor-grab text-slate-400 hover:text-sky-500 dark:text-slate-600 dark:hover:text-sky-400" />
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-100">{pc.title}</h4>
-                    <span className="font-mono text-[10px] text-sky-400">
+                    <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{pc.title}</h4>
+                    <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400">
                       Pinned from Co-Pilot &bull; {pc.pinnedAt}
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => onRemovePinned(pc.id)}
-                  className="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                  className="rounded p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

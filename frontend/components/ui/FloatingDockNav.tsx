@@ -108,8 +108,11 @@ export function StudioDockSidebar({
           <button
             key={item.id}
             onClick={() => onSelect(item.id)}
+            title={collapsed ? item.label : undefined}
+            aria-label={item.label}
             className={cn(
-              "relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors",
+              "relative flex w-full items-center gap-2.5 rounded-lg py-2 text-left text-xs font-medium transition-colors",
+              collapsed ? "justify-center px-2" : "px-3",
               isActive
                 ? "text-[var(--accent-primary)]"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
