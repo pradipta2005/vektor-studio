@@ -23,7 +23,7 @@ const geistMono = localFont({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vektor-studio-lemon.vercel.app";
-const TITLE = "Quarry — Autonomous Data Lakehouse & AI Analytics Workbench";
+const TITLE = "Quarry — Where Raw Data Becomes Refined Intelligence";
 const DESCRIPTION =
   "Ingest CSV, Parquet & JSON into isolated DuckDB Medallion workspaces with AST-guarded SQL & Python Co-Pilot, Live Pulse BI boards, and AutoML workflows.";
 
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: TITLE,
-    template: "%s | Quarry",
+    template: "%s · Quarry",
   },
   description: DESCRIPTION,
   keywords: [
@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     "Quarry",
     "Autonomous Analytics",
   ],
+  verification: {
+    google: "YCwiJ_abCr0aKKxExYP27PYfUmQjFiKfqR5xZb_7pNs",
+  },
   alternates: {
     canonical: "./",
   },

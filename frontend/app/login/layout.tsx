@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign In",
+  title: "Enter the Workbench",
   description: "Sign in to access your isolated Quarry data lakehouse workspaces.",
   robots: {
     index: false,

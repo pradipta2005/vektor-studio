@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Interactive Lakehouse Guide",
+  title: "The Medallion Blueprint: Architecture & Field Guide",
   description:
     "Explore Quarry's interactive DuckDB Medallion workflow, AST-guarded SQL & Python Co-Pilot, Live Pulse BI slicer filtering, and AutoML training.",
   alternates: {

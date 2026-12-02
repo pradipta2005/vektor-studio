@@ -3,7 +3,7 @@ import React from "react";
 import { ProjectProvider } from "@/context/ProjectContext";
 
 export const metadata: Metadata = {
-  title: "Studio Workbench",
+  title: "Lakehouse Workbench",
   description: "Private project-isolated DuckDB lakehouse, Co-Pilot, Notebook, BI, and AutoML workspace.",
   robots: {
     index: false,
