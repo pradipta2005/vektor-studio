@@ -17,6 +17,8 @@ import { TopGlassNavbar } from "@/components/ui/FloatingDockNav";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
+import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 
 const REGION_METRICS: Record<
   string,
@@ -49,26 +51,37 @@ export default function InteractiveGuidePage() {
 
   return (
     <div className="dot-grid min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <ScrollProgressBar />
       <TopGlassNavbar activeSection="guide" />
 
       <main className="mx-auto max-w-5xl px-6 pt-32 pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-14"
-        >
-          <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
+        <div className="mb-14">
+          <motion.span
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-block font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]"
+          >
             Interactive Product Guide
-          </span>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+          </motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl"
+          >
             From raw files to live intelligence in 4 steps.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-[var(--text-secondary)]">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 max-w-2xl text-base text-[var(--text-secondary)]"
+          >
             Explore how Quarry processes data across Bronze, Silver, and Gold strata before
             powering Co-Pilot conversations and slicer-driven dashboards.
-          </p>
-        </motion.div>
+          </motion.p>
+        </div>
 
         <StaggerReveal className="space-y-8">
           {/* Step 1 */}
@@ -317,14 +330,14 @@ fig.update_layout(showlegend=False)`}
           </StaggerItem>
         </StaggerReveal>
 
-        <div className="mt-12 flex justify-center">
+        <RevealOnScroll delay={0.1} className="mt-12 flex justify-center">
           <Link href="/studio">
             <MagneticButton className="px-7 py-3 text-sm">
               Launch Quarry Now
               <ArrowRight className="h-4 w-4" />
             </MagneticButton>
           </Link>
-        </div>
+        </RevealOnScroll>
       </main>
     </div>
   );

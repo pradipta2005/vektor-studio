@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#090D16" stroke="rgba(255, 255, 255, 0.16)" stroke-width="2" />
+  <!-- Top Stratum: Pure White -->
+  <rect x="12" y="15" width="36" height="8" rx="4" fill="#F8FAFC" />
+  <!-- Middle Stratum: Electric Cyan -->
+  <rect x="14" y="28" width="36" height="8" rx="4" fill="#06B6D4" />
+  <!-- Base Stratum: Amber Gold -->
+  <rect x="16" y="41" width="36" height="8" rx="4" fill="#F59E0B" />
+</svg>

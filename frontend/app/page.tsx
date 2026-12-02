@@ -22,6 +22,8 @@ import { TopGlassNavbar } from "@/components/ui/FloatingDockNav";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
+import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { QuarryLogo } from "@/components/ui/QuarryLogo";
 import { MedallionPipelineVisualizer } from "@/components/landing/MedallionPipelineVisualizer";
@@ -63,6 +65,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <ScrollProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -87,32 +90,47 @@ export default function LandingPage() {
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto max-w-3xl text-center"
-          >
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-3.5 py-1 text-xs font-medium text-[var(--accent-primary)]">
+          <div className="mx-auto max-w-3xl text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-3.5 py-1 text-xs font-medium text-[var(--accent-primary)]"
+            >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Quarry &bull; Precision Data Lakehouse &amp; Autonomous Analytics Workbench
-            </div>
+            </motion.div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]">
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]"
+            >
               Where Raw Data{" "}
               <span className="bg-gradient-to-r from-[#0284C7] via-[#4F46E5] to-[#F59E0B] bg-clip-text text-transparent dark:from-[#38BDF8] dark:via-[#818CF8] dark:to-[#FBBF24]">
                 Thinks, Cleans &amp; Visualizes
               </span>{" "}
               Itself
-            </h1>
+            </motion.h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg"
+            >
               Ingest CSV, JSON, Parquet, or Excel into project-isolated DuckDB workspaces backed by
               Supabase persistence, automate Bronze → Silver → Gold transforms, and ship executive BI
               boards in minutes.
-            </p>
+            </motion.p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
+            >
               <Link href="/studio">
                 <MagneticButton className="px-6 py-3 text-sm">
                   Start Free Workspace
@@ -125,16 +143,23 @@ export default function LandingPage() {
                   Explore Interactive Guide
                 </MagneticButton>
               </Link>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
           {/* Interactive Live Studio Preview Stage */}
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-14 max-w-5xl"
+            transition={{ duration: 0.55, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mx-auto mt-14 max-w-5xl"
           >
+            {/* Subtle Ambient Floating Glow */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ y: [-6, 6, -6], opacity: [0.42, 0.68, 0.42] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-[28px] bg-gradient-to-r from-amber-500/15 via-cyan-500/20 to-indigo-500/15 blur-2xl"
+            />
             <div className="glass-surface overflow-hidden rounded-2xl">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
                 <div className="flex items-center gap-2">
@@ -350,14 +375,14 @@ GROUP BY Region ORDER BY revenue DESC;`}
 
       {/* Asymmetric Bento Feature Grid */}
       <section id="capabilities" className="mx-auto max-w-6xl px-6 py-20">
-        <div className="mb-12 max-w-2xl">
+        <RevealOnScroll className="mb-12 max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
             7 Integrated Modules
           </span>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             Everything from raw ingestion to AutoML in one cohesive OS.
           </h2>
-        </div>
+        </RevealOnScroll>
 
         <StaggerReveal className="grid gap-5 md:grid-cols-6">
           <StaggerItem className="md:col-span-3">
@@ -478,7 +503,7 @@ GROUP BY Region ORDER BY revenue DESC;`}
       >
         <div className="mx-auto max-w-6xl px-6">
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
-            <div>
+            <RevealOnScroll>
               <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
                 Multi-Tenant Security &amp; Isolation
               </span>
@@ -501,9 +526,9 @@ GROUP BY Region ORDER BY revenue DESC;`}
                   <MagneticButton variant="secondary">Cloud Auth &amp; Workspaces</MagneticButton>
                 </Link>
               </div>
-            </div>
+            </RevealOnScroll>
 
-            <div className="space-y-3">
+            <StaggerReveal className="space-y-3">
               {[
                 {
                   icon: <Layers className="h-4 w-4 text-amber-500" />,
@@ -521,22 +546,21 @@ GROUP BY Region ORDER BY revenue DESC;`}
                   desc: "Automatic low-latency OpenRouter & Gemini routing configured securely server-side.",
                 },
               ].map((item) => (
-                <div
-                  key={item.title}
-                  className="glass-surface flex items-start gap-3.5 rounded-xl p-4"
-                >
-                  <div className="mt-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2">
-                    {item.icon}
+                <StaggerItem key={item.title}>
+                  <div className="glass-surface flex items-start gap-3.5 rounded-xl p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-primary)]/40">
+                    <div className="mt-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2">
+                      {item.icon}
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                        {item.title}
+                      </h4>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.desc}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-[var(--text-primary)]">
-                      {item.title}
-                    </h4>
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.desc}</p>
-                  </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerReveal>
           </div>
         </div>
       </section>

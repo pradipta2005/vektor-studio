@@ -17,6 +17,8 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
 
 interface StageNode {
   id: string;
@@ -159,7 +161,7 @@ export function MedallionPipelineVisualizer() {
 
   return (
     <section id="pipeline" className="mx-auto max-w-6xl px-6 py-20">
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <RevealOnScroll className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
             Live Medallion Architecture
@@ -172,10 +174,11 @@ export function MedallionPipelineVisualizer() {
           Click any stage below to inspect lineage rules, DuckDB quality enforcement, and automated
           downstream synchronization.
         </p>
-      </div>
+      </RevealOnScroll>
 
       {/* Animated SVG + Interactive Node Flow Stage */}
-      <div className="vektor-card relative overflow-hidden rounded-2xl p-6 md:p-8">
+      <RevealOnScroll delay={0.08}>
+        <div className="vektor-card relative overflow-hidden rounded-2xl p-6 md:p-8">
         {/* Desktop Animated Connector SVG behind the 5 cards */}
         <div className="pointer-events-none absolute inset-x-10 top-[68px] hidden h-12 lg:block">
           <svg
@@ -298,48 +301,51 @@ export function MedallionPipelineVisualizer() {
             ))}
           </div>
         </motion.div>
-      </div>
+        </div>
+      </RevealOnScroll>
 
       {/* Real-World Industry Blueprint Cards */}
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StaggerReveal className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {INDUSTRY_BLUEPRINTS.map((bp) => (
-          <SpotlightCard key={bp.id} className="flex flex-col justify-between p-5">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-                  {bp.icon}
-                </span>
-                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]">
-                  {bp.tag}
-                </span>
-              </div>
-              <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">{bp.title}</h3>
-              <div className="mt-1 font-mono text-[11px] font-semibold text-[var(--accent-primary)]">
-                {bp.metric}
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {bp.summary}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1">
-                {bp.tables.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
-                  >
-                    {t}
+          <StaggerItem key={bp.id} className="h-full">
+            <SpotlightCard className="flex h-full flex-col justify-between p-5">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+                    {bp.icon}
                   </span>
-                ))}
+                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]">
+                    {bp.tag}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">{bp.title}</h3>
+                <div className="mt-1 font-mono text-[11px] font-semibold text-[var(--accent-primary)]">
+                  {bp.metric}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {bp.summary}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {bp.tables.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-            <Link
-              href="/studio"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] transition-transform hover:translate-x-0.5"
-            >
-              Open in Studio <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </SpotlightCard>
+              <Link
+                href="/studio"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] transition-transform hover:translate-x-0.5"
+              >
+                Open in Studio <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </SpotlightCard>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerReveal>
     </section>
   );
 }

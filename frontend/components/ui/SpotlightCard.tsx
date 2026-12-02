@@ -39,7 +39,7 @@ export function SpotlightCard({
       onMouseEnter={() => setOpacity(1)}
       onMouseLeave={() => setOpacity(0)}
       className={cn(
-        "vektor-card relative overflow-hidden rounded-xl transition-all duration-200 hover:border-[var(--accent-primary)]/40",
+        "vektor-card relative overflow-hidden rounded-xl transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-primary)]/45 hover:shadow-[0_14px_36px_-12px_rgba(6,182,212,0.22)]",
         className
       )}
       {...props}

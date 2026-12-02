@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
 import {
   ArrowRight,
   Boxes,
@@ -182,36 +184,35 @@ export function QuarryTrustShowcase() {
     <>
       {/* Ecosystem & Stack Trust Strip */}
       <section className="border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 py-10">
-        <div className="mx-auto max-w-6xl px-6">
+        <RevealOnScroll className="mx-auto max-w-6xl px-6">
           <div className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
             Engineered on Battle-Tested Open Standards
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <StaggerReveal className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {STACK_PARTNERS.map((item) => (
-              <div
-                key={item.name}
-                className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]">
-                  {item.icon}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                    {item.name}
-                  </div>
-                  <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
-                    {item.role}
+              <StaggerItem key={item.name}>
+                <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[var(--text-secondary)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                    {item.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {item.name}
+                    </div>
+                    <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+                      {item.role}
+                    </div>
                   </div>
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
-        </div>
+          </StaggerReveal>
+        </RevealOnScroll>
       </section>
 
       {/* Interactive Real-World Use-Case Showcase */}
       <section id="use-cases" className="mx-auto max-w-6xl px-6 py-20">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <RevealOnScroll className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
               Built for Real Analytical Teams
@@ -250,7 +251,7 @@ export function QuarryTrustShowcase() {
               );
             })}
           </div>
-        </div>
+        </RevealOnScroll>
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -318,32 +319,31 @@ export function QuarryTrustShowcase() {
         </AnimatePresence>
 
         {/* Verifiable Engineering Guarantees Row */}
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <StaggerReveal className="mt-6 grid gap-4 md:grid-cols-3">
           {GUARANTEES.map((g) => {
             const Icon = g.icon;
             return (
-              <div
-                key={g.title}
-                className="vektor-card flex items-start gap-3.5 rounded-xl p-4"
-              >
-                <span className="mt-0.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <div>
-                  <h4 className="text-xs font-bold text-[var(--text-primary)]">{g.title}</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {g.desc}
-                  </p>
+              <StaggerItem key={g.title}>
+                <div className="vektor-card flex h-full items-start gap-3.5 rounded-xl p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-primary)]/40">
+                  <span className="mt-0.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h4 className="text-xs font-bold text-[var(--text-primary)]">{g.title}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {g.desc}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerReveal>
       </section>
 
       {/* Builder's Manifesto / Craft Section */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-20">
-        <div className="mx-auto max-w-4xl px-6">
+        <RevealOnScroll className="mx-auto max-w-4xl px-6">
           <div className="vektor-card relative overflow-hidden rounded-2xl p-8 md:p-10">
             <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-primary)]">
               <Quote className="h-4 w-4" /> Builder&apos;s Manifesto
@@ -381,7 +381,7 @@ export function QuarryTrustShowcase() {
               </Link>
             </div>
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
     </>
   );
