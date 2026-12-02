@@ -274,11 +274,11 @@ export function ComputeCanvasWorkspace({
         };
       }),
     };
-    downloadFile("vektor_canvas.ipynb", JSON.stringify(nb, null, 2), "application/x-ipynb+json");
+    downloadFile("quarry_canvas.ipynb", JSON.stringify(nb, null, 2), "application/x-ipynb+json");
   };
 
   const exportPy = () => {
-    const lines = ["# Vektor Studio Compute Canvas Export", ""];
+    const lines = ["# Quarry Compute Canvas Export", ""];
     cells.forEach((c, idx) => {
       lines.push(`# %% [${idx + 1}] ${c.lang}`);
       if (c.lang === "Markdown" || c.lang === "AI Prompt") {
@@ -290,7 +290,7 @@ export function ComputeCanvasWorkspace({
       }
       lines.push("");
     });
-    downloadFile("vektor_canvas.py", lines.join("\n"), "text/x-python");
+    downloadFile("quarry_canvas.py", lines.join("\n"), "text/x-python");
   };
 
   return (

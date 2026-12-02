@@ -3,11 +3,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, KeyRound, Mail, Zap } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, KeyRound, Mail, Zap } from "lucide-react";
 import { createBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { VektorLogo } from "@/components/ui/VektorLogo";
+import { QuarryLogo } from "@/components/ui/QuarryLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import {
+  evaluatePasswordStrength,
+  PasswordStrengthMeter,
+} from "@/components/auth/PasswordStrengthMeter";
 
 function getSafeRedirectPath(rawPath: string | null): string {
   if (!rawPath) return "/studio";
@@ -24,9 +28,13 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreedTerms, setAgreedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const pwCheck = evaluatePasswordStrength(password);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -69,6 +77,20 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setMessage(null);
+
+    if (mode === "signup") {
+      if (!pwCheck.isValid) {
+        setError(
+          "Please choose an Enterprise-Grade password (8+ chars with upper, lower, number, special character, and no weak patterns)."
+        );
+        return;
+      }
+      if (!agreedTerms) {
+        setError("Please agree to the Terms of Service and Privacy Policy before creating an account.");
+        return;
+      }
+    }
+
     const sb = createBrowserSupabase();
     if (!sb) {
       router.push("/studio");
@@ -119,15 +141,17 @@ export default function LoginPage() {
     if (err) setError(err.message);
   };
 
+  const signupDisabled = mode === "signup" && supabaseReady && (!pwCheck.isValid || !agreedTerms);
+
   return (
     <div className="grid min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:grid-cols-2">
       {/* Left Brand Panel */}
       <div className="dot-grid relative hidden flex-col justify-between border-r border-[var(--border-subtle)] p-12 lg:flex">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <VektorLogo className="h-8 w-8" />
+            <QuarryLogo className="h-8 w-8" />
             <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-              Vektor Studio
+              Quarry
             </span>
           </Link>
           <ThemeToggle />
@@ -141,8 +165,8 @@ export default function LoginPage() {
             Your isolated DuckDB &amp; AI workspace awaits.
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Sign in to persist Bronze/Silver/Gold tables, Compute Canvas notebooks, Live Pulse
-            boards, and AutoML experiments under your personal workspace.
+            Sign in to Quarry to persist Bronze/Silver/Gold tables, Compute Canvas notebooks, Live
+            Pulse boards, and AutoML experiments under your personal workspace.
           </p>
         </div>
 
@@ -156,8 +180,8 @@ export default function LoginPage() {
         <div className="w-full max-w-md space-y-6">
           <div className="flex items-center justify-between lg:hidden">
             <Link href="/" className="flex items-center gap-2">
-              <VektorLogo className="h-7 w-7" />
-              <span className="font-bold text-[var(--text-primary)]">Vektor Studio</span>
+              <QuarryLogo className="h-7 w-7" />
+              <span className="font-bold text-[var(--text-primary)]">Quarry</span>
             </Link>
             <ThemeToggle />
           </div>
@@ -172,10 +196,7 @@ export default function LoginPage() {
                 <code>NEXT_PUBLIC_SUPABASE_URL</code> is currently empty. Launch the complete
                 workbench immediately without external auth setup.
               </p>
-              <MagneticButton
-                onClick={() => router.push("/studio")}
-                className="mt-3 w-full"
-              >
+              <MagneticButton onClick={() => router.push("/studio")} className="mt-3 w-full">
                 Continue in Local Dev Mode
                 <ArrowRight className="h-4 w-4" />
               </MagneticButton>
@@ -184,12 +205,12 @@ export default function LoginPage() {
 
           <div className="vektor-card rounded-2xl p-6 sm:p-8">
             <h2 className="text-xl font-bold text-[var(--text-primary)]">
-              {mode === "signin" ? "Sign in to Vektor Studio" : "Create your workspace"}
+              {mode === "signin" ? "Sign in to Quarry" : "Create your Quarry workspace"}
             </h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {mode === "signin"
                 ? "Access your isolated DuckDB Data Vault and Co-Pilot."
-                : "Create multi-project DuckDB workspaces powered by Vektor Smart Router."}
+                : "Create multi-project DuckDB workspaces powered by Quarry Smart Router."}
             </p>
 
             {supabaseReady && (
@@ -241,21 +262,75 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                  Password
-                </label>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                    Password
+                  </label>
+                  {mode === "signin" && (
+                    <Link
+                      href="/forgot-password"
+                      className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
                 <div className="relative">
                   <KeyRound className="absolute top-2.5 left-3 h-4 w-4 text-[var(--text-muted)]" />
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     required={supabaseReady}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pr-10 pl-9 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-2.5 right-3 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
               </div>
+
+              {mode === "signup" && <PasswordStrengthMeter password={password} />}
+
+              {mode === "signup" && (
+                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={agreedTerms}
+                    onChange={(e) => setAgreedTerms(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-primary)]"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      className="font-medium text-[var(--accent-primary)] hover:underline"
+                    >
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/privacy"
+                      target="_blank"
+                      className="font-medium text-[var(--accent-primary)] hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+              )}
 
               {error && (
                 <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-500 dark:text-rose-300">
@@ -268,7 +343,11 @@ export default function LoginPage() {
                 </p>
               )}
 
-              <MagneticButton type="submit" disabled={loading} className="w-full py-2.5">
+              <MagneticButton
+                type="submit"
+                disabled={loading || signupDisabled}
+                className="w-full py-2.5"
+              >
                 {loading
                   ? "Authenticating..."
                   : mode === "signin"
@@ -282,7 +361,12 @@ export default function LoginPage() {
                 <>
                   Don&apos;t have an account?{" "}
                   <button
-                    onClick={() => setMode("signup")}
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      setMessage(null);
+                      setMode("signup");
+                    }}
                     className="font-medium text-[var(--accent-primary)] hover:underline"
                   >
                     Sign up
@@ -292,7 +376,12 @@ export default function LoginPage() {
                 <>
                   Already have an account?{" "}
                   <button
-                    onClick={() => setMode("signin")}
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      setMessage(null);
+                      setMode("signin");
+                    }}
                     className="font-medium text-[var(--accent-primary)] hover:underline"
                   >
                     Sign in

@@ -449,7 +449,7 @@ export function CopilotWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-sky-400">
                   <Sparkles className="h-4 w-4" />
-                  Vektor Co-Pilot &bull; Single-Pass OpenRouter ReAct Engine
+                  Quarry Co-Pilot &bull; Single-Pass OpenRouter ReAct Engine
                 </div>
                 {activeProject && (
                   <span className="rounded-full border border-white/10 bg-[#06080F] px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
@@ -648,7 +648,7 @@ export function CopilotWorkspace({
             <div className="space-y-2.5 rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--bg-surface)] p-4">
               <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--accent-primary)]">
                 <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[var(--accent-primary)]" />
-                Vektor Co-Pilot is running single-pass DuckDB SQL &amp; AST-verified Python...
+                Quarry Co-Pilot is running single-pass DuckDB SQL &amp; AST-verified Python...
               </div>
               <div className="skeleton-shimmer h-4 w-2/3 rounded" />
               <div className="skeleton-shimmer h-16 w-full rounded-lg" />
@@ -781,7 +781,7 @@ export function CopilotWorkspace({
               placeholder={
                 hasScope
                   ? "Ask Co-Pilot within your active scope..."
-                  : "Ask Vektor Co-Pilot about your tables, trends, anomalies, or AutoML..."
+                  : "Ask Quarry Co-Pilot about your tables, trends, anomalies, or AutoML..."
               }
               className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500"
             />

@@ -34,7 +34,7 @@ import { fetchAccountProfile, fetchHealth } from "@/lib/api";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import { useProject } from "@/context/ProjectContext";
 import { StudioDockSidebar, type DockNavItem } from "@/components/ui/FloatingDockNav";
-import { VektorLogo } from "@/components/ui/VektorLogo";
+import { QuarryLogo } from "@/components/ui/QuarryLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
@@ -53,7 +53,7 @@ type WorkspaceId = "overview" | "vault" | "copilot" | "canvas" | "pulse" | "foun
 const STUDIO_NAV: (DockNavItem & { id: WorkspaceId; subtitle: string })[] = [
   { id: "overview", label: "Overview", subtitle: "Project Resume Hub & Telemetry", icon: <LayoutDashboard className="h-4 w-4" /> },
   { id: "vault", label: "Data Vault", subtitle: "Multi-Stage Lakehouse & Lineage", icon: <Database className="h-4 w-4" /> },
-  { id: "copilot", label: "Vektor Co-Pilot", subtitle: "Conversational SQL & Python Analyst", icon: <Sparkles className="h-4 w-4" /> },
+  { id: "copilot", label: "Quarry Co-Pilot", subtitle: "Conversational SQL & Python Analyst", icon: <Sparkles className="h-4 w-4" /> },
   { id: "canvas", label: "Compute Canvas", subtitle: "Interactive Python & SQL Notebook", icon: <Code2 className="h-4 w-4" /> },
   { id: "pulse", label: "Live Pulse", subtitle: "Self-Service BI & Pinned Board", icon: <BarChart3 className="h-4 w-4" /> },
   { id: "foundry", label: "Model Foundry", subtitle: "Automated Training & Registry", icon: <FlaskConical className="h-4 w-4" /> },
@@ -130,8 +130,8 @@ export default function StudioWorkbenchPage() {
   const [busyProj, setBusyProj] = useState(false);
 
   // User Account Footer Card state
-  const [userDisplayName, setUserDisplayName] = useState("Local Dev Analyst");
-  const [userEmail, setUserEmail] = useState("local-dev@vektor.studio");
+  const [userDisplayName, setUserDisplayName] = useState("Quarry Analyst");
+  const [userEmail, setUserEmail] = useState("analyst@quarry.data");
   const [userAvatar, setUserAvatar] = useState("monogram:#38BDF8");
 
   const showToast = useCallback((msg: string) => {
@@ -161,7 +161,7 @@ export default function StudioWorkbenchPage() {
             const mail = data.user.email || "";
             setUserEmail(mail);
             const meta = (data.user.user_metadata || {}) as Record<string, string>;
-            setUserDisplayName(meta.full_name || mail.split("@")[0] || "Vektor User");
+            setUserDisplayName(meta.full_name || mail.split("@")[0] || "Quarry User");
             if (meta.avatar_url) setUserAvatar(meta.avatar_url);
           }
         }
@@ -360,10 +360,10 @@ export default function StudioWorkbenchPage() {
           {/* Brand Row */}
           <div className="mb-3 flex items-center justify-between border-b border-white/[0.08] pb-3">
             <Link href="/" className="flex items-center gap-2 overflow-hidden">
-              <VektorLogo className="h-7 w-7 shrink-0" />
+              <QuarryLogo className="h-7 w-7 shrink-0" />
               {!collapsed && (
                 <span className="truncate text-sm font-bold tracking-tight text-slate-50">
-                  Vektor Studio
+                  Quarry
                 </span>
               )}
             </Link>

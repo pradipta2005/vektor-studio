@@ -22,7 +22,7 @@ import { fetchAccountProfile, updateAccountProfile } from "@/lib/api";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import { useProject } from "@/context/ProjectContext";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { VektorLogo } from "@/components/ui/VektorLogo";
+import { QuarryLogo } from "@/components/ui/QuarryLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const MONOGRAM_COLORS = [
@@ -82,7 +82,7 @@ export default function AccountProfilePage() {
     setMounted(true);
   }, []);
 
-  const [email, setEmail] = useState("local-dev@vektor.studio");
+  const [email, setEmail] = useState("analyst@quarry.data");
   const [userId, setUserId] = useState("local-dev-user");
   const [fullName, setFullName] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
@@ -224,7 +224,7 @@ export default function AccountProfilePage() {
               Back to Workbench
             </Link>
             <div className="flex items-center gap-2">
-              <VektorLogo className="h-6 w-6" />
+              <QuarryLogo className="h-6 w-6" />
               <span className="text-sm font-bold tracking-tight">Account &amp; Profile</span>
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function AccountProfilePage() {
                 Active Compute Engine
               </div>
               <div className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
-                Vektor Smart Router (OpenRouter Auto-Optimized)
+                Quarry Smart Router (OpenRouter Auto-Optimized)
               </div>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Server-managed low-latency routing across OpenRouter &amp; Gemini tiers with automatic
@@ -329,7 +329,7 @@ export default function AccountProfilePage() {
                 />
               )}
               <h2 className="mt-3 text-base font-bold text-[var(--text-primary)]">
-                {fullName || "Vektor Analyst"}
+                {fullName || "Quarry Analyst"}
               </h2>
               <p className="font-mono text-xs text-[var(--text-secondary)]">{email}</p>
               {roleTitle && (
@@ -403,7 +403,7 @@ export default function AccountProfilePage() {
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                 {loading
                   ? "Loading account settings..."
-                  : "Synced cleanly with Vektor PostgreSQL & Supabase Auth metadata."}
+                  : "Synced cleanly with Quarry PostgreSQL & Supabase Auth metadata."}
               </p>
             </div>
 

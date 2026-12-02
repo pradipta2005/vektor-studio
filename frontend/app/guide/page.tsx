@@ -65,7 +65,7 @@ export default function InteractiveGuidePage() {
             From raw files to live intelligence in 4 steps.
           </h1>
           <p className="mt-4 max-w-2xl text-base text-[var(--text-secondary)]">
-            Explore how Vektor Studio processes data across Bronze, Silver, and Gold layers before
+            Explore how Quarry processes data across Bronze, Silver, and Gold strata before
             powering Co-Pilot conversations and slicer-driven dashboards.
           </p>
         </motion.div>
@@ -188,7 +188,7 @@ export default function InteractiveGuidePage() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="max-w-xl">
                   <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent-secondary)]">
-                    <Sparkles className="h-4 w-4" /> STEP 03 &bull; QUERY WITH VEKTOR CO-PILOT
+                    <Sparkles className="h-4 w-4" /> STEP 03 &bull; QUERY WITH QUARRY CO-PILOT
                   </div>
                   <h2 className="mt-2 text-xl font-bold text-[var(--text-primary)]">
                     Natural language → DuckDB SQL + AST-verified Python + Plotly
@@ -320,7 +320,7 @@ fig.update_layout(showlegend=False)`}
         <div className="mt-12 flex justify-center">
           <Link href="/studio">
             <MagneticButton className="px-7 py-3 text-sm">
-              Launch Vektor Studio Now
+              Launch Quarry Now
               <ArrowRight className="h-4 w-4" />
             </MagneticButton>
           </Link>

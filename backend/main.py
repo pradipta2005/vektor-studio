@@ -38,8 +38,8 @@ from db import SupabasePersistenceError, metadata_store
 from demo_seed import seed_enterprise_demo
 
 app = FastAPI(
-    title="Vektor Studio API",
-    description="Multi-Tenant & Multi-Project Data Intelligence & Medallion Lakehouse Engine",
+    title="Quarry API",
+    description="Precision Data Lakehouse & Autonomous Analytics Workbench",
     version="2.0.0",
 )
 

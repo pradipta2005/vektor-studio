@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { VektorLogo } from "@/components/ui/VektorLogo";
+import { QuarryLogo } from "@/components/ui/QuarryLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -24,19 +24,20 @@ export function TopGlassNavbar({
   onSelectSection?: (id: string) => void;
 }) {
   const navLinks: DockNavItem[] = [
-    { id: "capabilities", label: "Capabilities", href: "/#capabilities" },
+    { id: "capabilities", label: "Platform", href: "/#capabilities" },
     { id: "pipeline", label: "Medallion Flow", href: "/#pipeline" },
-    { id: "architecture", label: "Architecture", href: "/#architecture" },
-    { id: "guide", label: "Interactive Guide", href: "/guide" },
+    { id: "use-cases", label: "Use Cases", href: "/#use-cases" },
+    { id: "security", label: "Security", href: "/security" },
+    { id: "guide", label: "Guide", href: "/guide" },
   ];
 
   return (
     <header className="fixed inset-x-0 top-4 z-50 mx-auto max-w-6xl px-4">
       <div className="glass-surface flex items-center justify-between rounded-2xl px-4 py-2.5">
         <Link href="/" className="flex items-center gap-2.5">
-          <VektorLogo className="h-7 w-7" />
+          <QuarryLogo className="h-8 w-8" />
           <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
-            Vektor Studio
+            Quarry
           </span>
         </Link>
 

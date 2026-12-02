@@ -23,8 +23,9 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
-import { VektorLogo } from "@/components/ui/VektorLogo";
+import { QuarryLogo } from "@/components/ui/QuarryLogo";
 import { MedallionPipelineVisualizer } from "@/components/landing/MedallionPipelineVisualizer";
+import { QuarryTrustShowcase } from "@/components/landing/QuarryTrustShowcase";
 
 type PreviewTab = "lakehouse" | "copilot" | "pulse";
 
@@ -69,7 +70,7 @@ export default function LandingPage() {
           >
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-3.5 py-1 text-xs font-medium text-[var(--accent-primary)]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              DuckDB Medallion Lakehouse &bull; Supabase Cloud &bull; LangGraph AI
+              Quarry &bull; Precision Data Lakehouse &amp; Autonomous Analytics Workbench
             </div>
 
             <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]">
@@ -116,7 +117,7 @@ export default function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-500/75" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/75" />
                   <span className="ml-2 font-mono text-xs text-[var(--text-muted)]">
-                    vektor-studio / live-preview-stage
+                    quarry / live-preview-stage
                   </span>
                 </div>
 
@@ -316,6 +317,9 @@ GROUP BY Region ORDER BY revenue DESC;`}
         </div>
       </section>
 
+      {/* Ecosystem Stack Strip, Interactive Use Cases & Builder's Manifesto */}
+      <QuarryTrustShowcase />
+
       {/* Animated Medallion Data-Flow Visualizer + Industry Blueprints */}
       <MedallionPipelineVisualizer />
 
@@ -360,7 +364,7 @@ GROUP BY Region ORDER BY revenue DESC;`}
                 </span>
               </div>
               <h3 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">
-                Vektor Co-Pilot
+                Quarry Co-Pilot
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 Conversational analyst equipped with DuckDB Text-to-SQL and an AST-guarded Python
@@ -488,7 +492,7 @@ GROUP BY Region ORDER BY revenue DESC;`}
                 },
                 {
                   icon: <Activity className="h-4 w-4 text-[var(--accent-primary)]" />,
-                  title: "Vektor Smart Model Router",
+                  title: "Quarry Smart Model Router",
                   desc: "Automatic low-latency OpenRouter & Gemini routing configured securely server-side.",
                 },
               ].map((item) => (
@@ -515,13 +519,22 @@ GROUP BY Region ORDER BY revenue DESC;`}
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
-            <VektorLogo className="h-5 w-5" />
-            <span className="font-semibold text-[var(--text-primary)]">Vektor Studio</span>
-            <span>&bull; Autonomous Data &amp; Intelligence Workbench</span>
+            <QuarryLogo className="h-6 w-6" />
+            <span className="font-semibold text-[var(--text-primary)]">Quarry</span>
+            <span>&bull; Precision Data Lakehouse &amp; Autonomous Analytics Workbench</span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <Link href="/guide" className="hover:text-[var(--text-primary)]">
-              Interactive Guide
+              Guide
+            </Link>
+            <Link href="/security" className="hover:text-[var(--text-primary)]">
+              Security
+            </Link>
+            <Link href="/privacy" className="hover:text-[var(--text-primary)]">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--text-primary)]">
+              Terms
             </Link>
             <Link href="/login" className="hover:text-[var(--text-primary)]">
               Sign In
