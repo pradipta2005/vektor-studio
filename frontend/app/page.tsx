@@ -29,6 +29,25 @@ import { QuarryTrustShowcase } from "@/components/landing/QuarryTrustShowcase";
 
 type PreviewTab = "lakehouse" | "copilot" | "pulse";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://vektor-studio-lemon.vercel.app";
+
+const SOFTWARE_APPLICATION_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Quarry",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  url: SITE_URL,
+  description:
+    "Autonomous Data Lakehouse & AI Analytics Workbench powered by isolated DuckDB Medallion pipelines, AST-guarded SQL & Python notebooks, Live Pulse BI boards, and AutoML.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
 export default function LandingPage() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
@@ -44,6 +63,12 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(SOFTWARE_APPLICATION_JSONLD),
+        }}
+      />
       <TopGlassNavbar />
 
       {/* Editorial Kinetic Hero */}

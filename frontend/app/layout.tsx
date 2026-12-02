@@ -22,31 +22,39 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://quarry.data";
-const TITLE = "Quarry — Precision Data Lakehouse & Autonomous Analytics Workbench";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vektor-studio-lemon.vercel.app";
+const TITLE = "Quarry — Autonomous Data Lakehouse & AI Analytics Workbench";
 const DESCRIPTION =
-  "Ingest multi-format datasets into isolated DuckDB Medallion workspaces, query via AST-guarded SQL & Python Co-Pilot, build Live Pulse BI boards, and train AutoML pipelines.";
+  "Ingest CSV, Parquet & JSON into isolated DuckDB Medallion workspaces with AST-guarded SQL & Python Co-Pilot, Live Pulse BI boards, and AutoML workflows.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(siteUrl),
   title: {
     default: TITLE,
     template: "%s | Quarry",
   },
   description: DESCRIPTION,
   keywords: [
-    "Quarry",
+    "Medallion Data Architecture",
     "DuckDB Lakehouse",
-    "Medallion Architecture",
+    "AI Data Analyst",
+    "Automated ETL",
+    "SQL & Python Notebook",
+    "BI Dashboard",
+    "Quarry",
     "Autonomous Analytics",
-    "AI Co-Pilot",
-    "Self-Service BI",
-    "AutoML Workbench",
   ],
+  alternates: {
+    canonical: "./",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: SITE_URL,
+    url: siteUrl,
     siteName: "Quarry",
     title: TITLE,
     description: DESCRIPTION,

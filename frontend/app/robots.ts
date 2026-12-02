@@ -1,15 +1,26 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://quarry.data").replace(/\/$/, "");
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://vektor-studio-lemon.vercel.app"
+  ).replace(/\/$/, "");
+
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/guide", "/security", "/privacy", "/terms", "/login"],
-        disallow: ["/studio", "/auth", "/reset-password"],
+        allow: "/",
+        disallow: [
+          "/studio",
+          "/studio/",
+          "/login",
+          "/forgot-password",
+          "/reset-password",
+          "/auth/",
+          "/api/",
+        ],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }
