@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, KeyRound, Mail, Zap } from "lucide-react";
 import { createBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -21,9 +20,9 @@ function getSafeRedirectPath(rawPath: string | null): string {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
   const supabaseReady = isSupabaseConfigured();
   const codeExchangedRef = useRef(false);
+  const redirectedRef = useRef(false);
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -43,35 +42,52 @@ export default function LoginPage() {
       setError("Authentication callback failed. Please try signing in again.");
     }
 
-    const code = params.get("code");
-    if (!code || codeExchangedRef.current) return;
-
     const sb = createBrowserSupabase();
     if (!sb) return;
-
-    codeExchangedRef.current = true;
-    setLoading(true);
-    setError(null);
 
     const targetPath = getSafeRedirectPath(
       params.get("next") ?? params.get("redirect")
     );
 
-    sb.auth
-      .exchangeCodeForSession(code)
-      .then(({ error: err }) => {
-        if (err) {
-          setError(err.message);
+    const {
+      data: { subscription },
+    } = sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session && !redirectedRef.current) {
+        redirectedRef.current = true;
+        window.location.assign(targetPath);
+      }
+    });
+
+    const code = params.get("code");
+    if (code && !codeExchangedRef.current) {
+      codeExchangedRef.current = true;
+      setLoading(true);
+      setError(null);
+
+      sb.auth
+        .exchangeCodeForSession(code)
+        .then(async ({ error: err }) => {
+          if (err) {
+            setError(err.message);
+            setLoading(false);
+            return;
+          }
+          await sb.auth.getSession();
+          if (!redirectedRef.current) {
+            redirectedRef.current = true;
+            window.location.assign(targetPath);
+          }
+        })
+        .catch((err) => {
+          setError(err instanceof Error ? err.message : "Authentication failed.");
           setLoading(false);
-          return;
-        }
-        router.replace(targetPath);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : "Authentication failed.");
-        setLoading(false);
-      });
-  }, [router]);
+        });
+    }
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +109,7 @@ export default function LoginPage() {
 
     const sb = createBrowserSupabase();
     if (!sb) {
-      router.push("/studio");
+      window.location.assign("/studio");
       return;
     }
 
@@ -105,12 +121,33 @@ export default function LoginPage() {
     setLoading(true);
     try {
       if (mode === "signin") {
-        const { error: err } = await sb.auth.signInWithPassword({ email, password });
+        const { data, error: err } = await sb.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        router.push(redirectPath);
+        if (!data.session) {
+          throw new Error("Sign in succeeded without an active session. Please verify your email.");
+        }
+        await sb.auth.getSession();
+        if (!redirectedRef.current) {
+          redirectedRef.current = true;
+          window.location.assign(redirectPath);
+        }
       } else {
-        const { error: err } = await sb.auth.signUp({ email, password });
+        const { data, error: err } = await sb.auth.signUp({ email, password });
         if (err) throw err;
+        if (data.session) {
+          await sb.auth.getSession();
+          if (!redirectedRef.current) {
+            redirectedRef.current = true;
+            window.location.assign(redirectPath);
+          }
+          return;
+        }
+        if (data.user && !data.session) {
+          setMessage(
+            "Account created! Please check your email inbox and click the confirmation link before signing in."
+          );
+          return;
+        }
         setMessage("Check your inbox to verify your email address, then sign in.");
       }
     } catch (err) {
@@ -196,7 +233,7 @@ export default function LoginPage() {
                 <code>NEXT_PUBLIC_SUPABASE_URL</code> is currently empty. Launch the complete
                 workbench immediately without external auth setup.
               </p>
-              <MagneticButton onClick={() => router.push("/studio")} className="mt-3 w-full">
+              <MagneticButton onClick={() => window.location.assign("/studio")} className="mt-3 w-full">
                 Continue in Local Dev Mode
                 <ArrowRight className="h-4 w-4" />
               </MagneticButton>
