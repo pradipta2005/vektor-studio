@@ -377,8 +377,11 @@ export interface ConversationMessageRecord {
 export interface NotebookExecuteResponse {
   output_text: string;
   dataframe_records: Record<string, unknown>[];
+  table_data?: Record<string, unknown>[];
+  preview_rows?: Record<string, unknown>[];
   columns: string[];
   figures: PlotlyFigurePayload[];
+  has_chart?: boolean;
   error?: string | null;
   blocked: boolean;
   duration_ms: number;
@@ -723,6 +726,125 @@ export async function chatCopilot(
       selected_tables: selectedTables,
     }),
   });
+}
+
+export async function chatCopilotStream(
+  query: string,
+  opts: {
+    chatHistory?: { role: string; content: string }[];
+    selectedLayers?: string[];
+    selectedTables?: string[];
+    conversationId?: string;
+    projectId?: string;
+    onStage?: (stage: string) => void;
+  }
+): Promise<CopilotChatResponse> {
+  const {
+    chatHistory,
+    selectedLayers,
+    selectedTables,
+    conversationId,
+    projectId,
+    onStage,
+  } = opts;
+
+  const body = JSON.stringify({
+    query,
+    conversation_id: conversationId,
+    project_id: projectId,
+    chat_history: chatHistory,
+    selected_layers: selectedLayers,
+    selected_tables: selectedTables,
+  });
+
+  let headers = await getAuthHeaders(true, false, projectId);
+  let res = await fetch(`${API_BASE_URL}/api/copilot/chat/stream`, {
+    method: "POST",
+    headers,
+    body,
+  });
+
+  if (res.status === 401) {
+    headers = await getAuthHeaders(true, true, projectId);
+    res = await fetch(`${API_BASE_URL}/api/copilot/chat/stream`, {
+      method: "POST",
+      headers,
+      body,
+    });
+    if (res.status === 401) {
+      redirectToLogin();
+    }
+  }
+
+  if (!res.ok) {
+    const errText = await res.text();
+    let msg = `API error ${res.status}`;
+    try {
+      const parsed = JSON.parse(errText);
+      msg = parsed.detail || parsed.message || msg;
+    } catch {
+      if (errText) msg = errText;
+    }
+    throw new Error(msg);
+  }
+
+  if (!res.body) {
+    return chatCopilot(
+      query,
+      chatHistory,
+      selectedLayers,
+      selectedTables,
+      conversationId,
+      projectId
+    );
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let finalPayload: CopilotChatResponse | null = null;
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line.startsWith("data:")) continue;
+      const jsonStr = line.slice(5).trim();
+      if (!jsonStr) continue;
+      try {
+        const evt = JSON.parse(jsonStr) as {
+          stage?: string;
+          done?: boolean;
+          payload?: CopilotChatResponse;
+          error?: string;
+        };
+        if (evt.error) {
+          throw new Error(evt.error);
+        }
+        if (evt.stage && onStage) {
+          onStage(evt.stage);
+        }
+        if (evt.done && evt.payload) {
+          finalPayload = evt.payload;
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message && !err.message.includes("JSON")) {
+          throw err;
+        }
+      }
+    }
+  }
+
+  if (!finalPayload) {
+    throw new Error("Stream ended without receiving an analytical payload.");
+  }
+  return finalPayload;
 }
 
 export async function executeNotebookCell(cellType: "python" | "sql", code: string, sessionId = "default") {

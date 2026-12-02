@@ -5,8 +5,9 @@ import os
 import re
 import tempfile
 import threading
+import time
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 import duckdb
 import numpy as np
@@ -1334,6 +1335,26 @@ class LakehouseManager:
             if t and t.strip() and t.strip().lower() != "all"
         }
 
+        scope_sig = json.dumps(
+            {
+                "layers": sorted(layers_set),
+                "tables": sorted(tables_set),
+                "samples": bool(include_samples),
+                "rows": int(sample_rows) if include_samples else 0,
+            },
+            sort_keys=True,
+        )
+        cache_key = (
+            _sanitize_ws_segment(self.user_id),
+            _sanitize_ws_segment(self.project_id),
+            scope_sig,
+        )
+        now = time.time()
+        with _WORKSPACE_LOCK:
+            cached_entry = _SCHEMA_CACHE.get(cache_key)
+            if cached_entry and now < cached_entry[0]:
+                return cached_entry[1]
+
         sections = []
         all_items = [item for schema in ordered_layers for item in cat.get(schema, [])]
 
@@ -1383,7 +1404,10 @@ class LakehouseManager:
                         pass
 
             sections.append(line)
-        return "\n".join(sections) if sections else "No tables match the active scope."
+        result = "\n".join(sections) if sections else "No tables match the active scope."
+        with _WORKSPACE_LOCK:
+            _SCHEMA_CACHE[cache_key] = (time.time() + SCHEMA_CACHE_TTL_SEC, result)
+        return result
 
     def log_workflow_run(
         self,
@@ -1464,10 +1488,38 @@ class LakehouseManager:
 
 _WORKSPACE_LOCK = threading.RLock()
 _USER_WORKSPACES: Dict[Tuple[str, str], LakehouseManager] = {}
+_HYDRATED_WORKSPACES: Set[Tuple[str, str]] = set()
+SCHEMA_CACHE_TTL_SEC = 60.0
+_SCHEMA_CACHE: Dict[Tuple[str, str, str], Tuple[float, str]] = {}
 
 
 def _sanitize_ws_segment(val: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]", "_", str(val or "default")).strip("_") or "default"
+
+
+def is_workspace_hydrated(user_id: str, project_id: str = "default") -> bool:
+    key = (_sanitize_ws_segment(user_id), _sanitize_ws_segment(project_id))
+    with _WORKSPACE_LOCK:
+        return key in _HYDRATED_WORKSPACES
+
+
+def invalidate_schema_cache(user_id: str, project_id: str = "default") -> None:
+    """Clear 60s cached DuckDB schema prompts for `(user_id, project_id)` immediately on mutation."""
+    su = _sanitize_ws_segment(user_id)
+    sp = _sanitize_ws_segment(project_id)
+    with _WORKSPACE_LOCK:
+        for k in [key for key in _SCHEMA_CACHE if key[0] == su and key[1] == sp]:
+            _SCHEMA_CACHE.pop(k, None)
+
+
+def invalidate_workspace_cache(user_id: str, project_id: str = "default") -> None:
+    """Invalidate both DuckDB schema cache and analytical LLM response TTL cache for the project."""
+    invalidate_schema_cache(user_id, project_id)
+    try:
+        from llm_router import invalidate_project_analysis_cache
+        invalidate_project_analysis_cache(project_id)
+    except Exception:
+        pass
 
 
 def get_user_lakehouse(user_id: str, project_id: str = "default") -> LakehouseManager:
@@ -1484,12 +1536,14 @@ def get_user_lakehouse(user_id: str, project_id: str = "default") -> LakehouseMa
 
 
 def close_and_delete_project_lakehouse(user_id: str, project_id: str) -> bool:
-    """Close cached DuckDB connection and remove the project's .duckdb file from disk."""
+    """Close cached DuckDB connection, clear hydration/schema caches, and remove `.duckdb` from disk."""
     safe_uid = _sanitize_ws_segment(user_id)
     safe_pid = _sanitize_ws_segment(project_id)
     key = (safe_uid, safe_pid)
     removed = False
     with _WORKSPACE_LOCK:
+        _HYDRATED_WORKSPACES.discard(key)
+        invalidate_workspace_cache(user_id, project_id)
         mgr = _USER_WORKSPACES.pop(key, None)
         if mgr is not None:
             try:
@@ -1557,12 +1611,23 @@ def hydrate_project_workspace(
 ) -> Dict[str, Any]:
     """
     Re-hydrate a user's isolated DuckDB workspace from Supabase Storage & PostgreSQL
-    whenever the project's DuckDB file is empty or missing.
+    whenever the project's DuckDB file is empty or missing. Uses `_HYDRATED_WORKSPACES`
+    to skip redundant Supabase queries on active sessions.
     """
+    safe_uid = _sanitize_ws_segment(user_id)
+    safe_pid = _sanitize_ws_segment(project_id)
+    ws_key = (safe_uid, safe_pid)
+
+    lh = get_user_lakehouse(user_id, project_id)
+    if not force:
+        with _WORKSPACE_LOCK:
+            if ws_key in _HYDRATED_WORKSPACES:
+                setattr(lh, "_hydrated", True)
+                return {"hydrated": False, "reason": "already_hydrated_cached", "tables_restored": []}
+
     if metadata_store_obj is None:
         from db import metadata_store as metadata_store_obj  # lazy import avoids circular dependency
 
-    lh = get_user_lakehouse(user_id, project_id)
     _hy_log = logging.getLogger("vektor.hydration")
 
     with lh._lock:
@@ -1579,11 +1644,15 @@ def hydrate_project_workspace(
 
         existing_tables = set(t.lower() for t in lh.get_all_table_names())
         if existing_tables and not force:
+            with _WORKSPACE_LOCK:
+                _HYDRATED_WORKSPACES.add(ws_key)
             setattr(lh, "_hydrated", True)
             return {"hydrated": False, "reason": "already_populated", "tables_restored": []}
 
         datasets = metadata_store_obj.list_datasets_for_hydration(user_id, project_id=project_id)
         if not datasets:
+            with _WORKSPACE_LOCK:
+                _HYDRATED_WORKSPACES.add(ws_key)
             setattr(lh, "_hydrated", True)
             return {"hydrated": False, "reason": "no_saved_datasets", "tables_restored": []}
 
@@ -1679,5 +1748,8 @@ def hydrate_project_workspace(
                 restored.append(fqn)
                 existing_tables.add(fqn)
 
+        with _WORKSPACE_LOCK:
+            _HYDRATED_WORKSPACES.add(ws_key)
+        invalidate_schema_cache(user_id, project_id)
         setattr(lh, "_hydrated", True)
         return {"hydrated": True, "tables_restored": restored, "count": len(restored)}

@@ -1,15 +1,17 @@
+import asyncio
 import io
 import json
 import os
 import threading
 import time
 import uuid
-from typing import Any, Dict, List, Optional, Union
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -30,6 +32,8 @@ from core.lakehouse import (
     close_and_delete_project_lakehouse,
     get_user_lakehouse,
     hydrate_project_workspace,
+    invalidate_workspace_cache,
+    is_workspace_hydrated,
     read_uploaded_file,
     sanitize_identifier,
 )
@@ -86,16 +90,26 @@ def _clear_project_nb_namespaces(user_id: str, project_id: str) -> None:
 def _serialize_figures(figures: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     serialized = []
     for item in figures:
-        if item.get("type") == "plotly" and item.get("fig") is not None:
-            serialized.append({
-                "type": "plotly",
-                "figure_json": json.loads(item["fig"].to_json()),
-            })
+        if item.get("type") == "plotly":
+            if item.get("figure_json") is not None:
+                serialized.append({"type": "plotly", "figure_json": item["figure_json"]})
+            elif item.get("fig") is not None:
+                serialized.append({
+                    "type": "plotly",
+                    "figure_json": json.loads(item["fig"].to_json()),
+                })
     return serialized
 
 
-def _sync_user_layers(user_id: str, project_id: str, lh: Any) -> List[Dict[str, Any]]:
-    """Sync persisted custom layers for (user_id, project_id) into its DuckDB workspace."""
+_SYNCED_LAYERS_CACHE: set = set()
+
+
+def _sync_user_layers(user_id: str, project_id: str, lh: Any, force: bool = False) -> List[Dict[str, Any]]:
+    """Sync persisted custom layers for (user_id, project_id) into DuckDB once per session/mutation."""
+    key = (str(user_id), str(project_id))
+    if not force and key in _SYNCED_LAYERS_CACHE:
+        return lh.list_layers()
+
     persisted = metadata_store.list_custom_layers(user_id, project_id=project_id)
     existing = {l["layer_name"] for l in lh.list_layers()}
     for item in persisted:
@@ -109,15 +123,17 @@ def _sync_user_layers(user_id: str, project_id: str, lh: Any) -> List[Dict[str, 
                 )
             except Exception:
                 pass
+    _SYNCED_LAYERS_CACHE.add(key)
     return lh.list_layers()
 
 
 def _get_hydrated_lakehouse(user_id: str, project_id: str) -> Any:
-    """Return the project's DuckDB lakehouse, re-hydrating from Supabase on fresh session/restart."""
+    """Return the project's DuckDB lakehouse, skipping Supabase calls when already in `_HYDRATED_WORKSPACES`."""
     lh = get_user_lakehouse(user_id, project_id)
-    if not getattr(lh, "_hydrated", False):
+    if not is_workspace_hydrated(user_id, project_id) and not getattr(lh, "_hydrated", False):
         summary = hydrate_project_workspace(user_id, project_id, metadata_store)
         setattr(lh, "_last_hydration", summary)
+        _SYNCED_LAYERS_CACHE.add((str(user_id), str(project_id)))
     return lh
 
 
@@ -326,6 +342,8 @@ async def delete_project(
     user_id: str = Depends(get_current_user_id),
 ) -> Dict[str, Any]:
     _clear_project_nb_namespaces(user_id, project_id)
+    _SYNCED_LAYERS_CACHE.discard((str(user_id), str(project_id)))
+    invalidate_workspace_cache(user_id, project_id)
     duckdb_removed = close_and_delete_project_lakehouse(user_id, project_id)
     cleanup = metadata_store.delete_project(user_id=user_id, project_id=project_id)
     return {
@@ -419,6 +437,8 @@ async def create_layer(
         description=layer_meta["description"],
         project_id=project_id,
     )
+    _SYNCED_LAYERS_CACHE.discard((str(user_id), str(project_id)))
+    invalidate_workspace_cache(user_id, project_id)
     return {
         "status": "created",
         "project_id": project_id,
@@ -503,6 +523,7 @@ async def upload_dataset(
         transformations_applied=[],
         project_id=project_id,
     )
+    invalidate_workspace_cache(user_id, project_id)
     return {"status": "ingested", "project_id": project_id, **res}
 
 
@@ -531,6 +552,7 @@ async def load_demo_datasets(
                 transformations_applied=item.get("transformations_applied") or [{"id": "demo_seed", "description": "Seeded Enterprise Demo"}],
                 project_id=project_id,
             )
+    invalidate_workspace_cache(user_id, project_id)
     return {"user_id": user_id, "project_id": project_id, **summary, "layers": layers, "catalog": catalog}
 
 
@@ -587,6 +609,8 @@ async def transform_dataset_endpoint(
         transformations_applied=res["transformations_applied"],
         project_id=project_id,
     )
+    _SYNCED_LAYERS_CACHE.discard((str(user_id), str(project_id)))
+    invalidate_workspace_cache(user_id, project_id)
     return {"status": "transformed", "project_id": project_id, **res}
 
 
@@ -621,6 +645,7 @@ async def promote_dataset(
                 transformations_applied=res.get("transformations_applied") or [],
                 project_id=project_id,
             )
+            invalidate_workspace_cache(user_id, project_id)
             return {"status": "promoted_to_silver", "project_id": project_id, **res}
 
         silver_fqn = table_name if "." in table_name else f"silver.{table_name}"
@@ -644,6 +669,7 @@ async def promote_dataset(
                 transformations_applied=res.get("transformations_applied") or [{"id": "sql_query", "params": {"sql": req.sql_query}}],
                 project_id=project_id,
             )
+            invalidate_workspace_cache(user_id, project_id)
             return {"status": "materialized_gold", "project_id": project_id, "tables": [res]}
         else:
             outs = lh.auto_build_gold_star_schema(silver_fqn)
@@ -660,6 +686,7 @@ async def promote_dataset(
                     transformations_applied=[{"id": "gold_star_schema"}],
                     project_id=project_id,
                 )
+            invalidate_workspace_cache(user_id, project_id)
             return {"status": "materialized_gold", "project_id": project_id, "tables": outs}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -722,6 +749,7 @@ async def delete_dataset_cascade(
     lh.delete_tables(all_to_delete)
     storage_paths = metadata_store.delete_datasets_by_names(user_id, all_to_delete, project_id=project_id)
     removed_storage = metadata_store.delete_storage_objects(storage_paths)
+    invalidate_workspace_cache(user_id, project_id)
 
     return {
         "status": "deleted",
@@ -781,53 +809,61 @@ async def delete_all_project_conversations(
     return {"status": "deleted", "project_id": pid, "deleted_count": removed}
 
 
-@app.post("/api/copilot/chat")
-async def copilot_chat(
+def _execute_copilot_turn(
     req: CopilotChatRequest,
-    user_id: str = Depends(get_current_user_id),
-    active_project_id: str = Depends(get_active_project_id),
-    x_gemini_api_key: Optional[str] = Header(default=None, alias="X-Gemini-Api-Key"),
+    user_id: str,
+    pid: str,
+    api_key: Optional[str],
+    key_mode: str,
+    remaining: Optional[int],
+    on_stage: Optional[Callable[[str], None]] = None,
 ) -> Dict[str, Any]:
-    pid = metadata_store.resolve_project_id(user_id, req.project_id or active_project_id)
-    api_key, key_mode, remaining = resolve_gemini_key(user_id, x_gemini_api_key)
+    """Run single-pass Co-Pilot analytical turn, overlapping Supabase IO with LLM compute."""
     lh = _get_hydrated_lakehouse(user_id, pid)
     _sync_user_layers(user_id, pid, lh)
 
-    conv_id = req.conversation_id
-    if not conv_id:
-        title_snippet = (req.query.strip()[:60] + "...") if len(req.query.strip()) > 60 else req.query.strip()
-        conv = metadata_store.create_conversation(user_id=user_id, project_id=pid, title=title_snippet or "New Analysis")
-        conv_id = conv["id"]
-
-    # Auto-save incoming user prompt
-    metadata_store.append_conversation_message(
-        user_id=user_id,
-        project_id=pid,
-        conversation_id=conv_id,
-        role="user",
-        content=req.query,
-        artifacts_json={
-            "selected_layers": req.selected_layers or [],
-            "selected_tables": req.selected_tables or [],
-        },
+    is_new_conv = not req.conversation_id
+    conv_id = req.conversation_id or str(uuid.uuid4())
+    title_snippet = (
+        (req.query.strip()[:60] + "...") if len(req.query.strip()) > 60 else (req.query.strip() or "New Analysis")
     )
 
-    # Hydrate chat history from DB if not explicitly provided
     history = req.chat_history
-    if history is None:
-        conv_data = metadata_store.get_conversation_with_messages(user_id, conv_id)
-        if conv_data and conv_data.get("messages"):
-            # Exclude the user message we just appended
-            prior = conv_data["messages"][:-1]
-            history = [{"role": m["role"], "content": m["content"]} for m in prior[-6:]]
+    if history is None and is_new_conv:
+        history = []
 
-    agent = GenieAgent(lakehouse=lh, api_key=api_key)
-    res = agent.run(
-        req.query,
-        chat_history=history,
-        selected_layers=req.selected_layers,
-        selected_tables=req.selected_tables,
-    )
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        conv_future = (
+            pool.submit(
+                metadata_store.create_conversation,
+                user_id,
+                pid,
+                title_snippet,
+                conv_id,
+            )
+            if is_new_conv
+            else None
+        )
+
+        if history is None and not is_new_conv:
+            conv_data = metadata_store.get_conversation_with_messages(user_id, conv_id)
+            if conv_data and conv_data.get("messages"):
+                history = [{"role": m["role"], "content": m["content"]} for m in conv_data["messages"][-6:]]
+            else:
+                history = []
+
+        agent = GenieAgent(lakehouse=lh, api_key=api_key)
+        res = agent.run(
+            req.query,
+            chat_history=history,
+            selected_layers=req.selected_layers,
+            selected_tables=req.selected_tables,
+            project_id=pid,
+            on_stage=on_stage,
+        )
+
+        if conv_future is not None:
+            conv_future.result()
 
     sql_clean = [
         {"sql": q["sql"], "output": q["output"]}
@@ -839,24 +875,37 @@ async def copilot_chat(
         "selected_tables": req.selected_tables or [],
     }
 
-    # Auto-save assistant response & full analytical artifacts
-    metadata_store.append_conversation_message(
+    # Single batch PostgREST insert for both user prompt & assistant response
+    metadata_store.append_conversation_messages_batch(
         user_id=user_id,
         project_id=pid,
         conversation_id=conv_id,
-        role="assistant",
-        content=res["summary"],
-        artifacts_json={
-            "kpis": res.get("kpis", []),
-            "figures": figures_serialized,
-            "sql_queries": sql_clean,
-            "python_steps": res.get("python_steps", []),
-            "logs": res.get("logs", []),
-            "execution_time": res.get("execution_time", 0.0),
-            "model_used": res.get("model_used"),
-            "scope": scope_obj,
-            "error": res.get("error"),
-        },
+        messages=[
+            {
+                "role": "user",
+                "content": req.query,
+                "artifacts_json": {
+                    "selected_layers": req.selected_layers or [],
+                    "selected_tables": req.selected_tables or [],
+                },
+            },
+            {
+                "role": "assistant",
+                "content": res["summary"],
+                "artifacts_json": {
+                    "kpis": res.get("kpis", []),
+                    "figures": figures_serialized,
+                    "sql_queries": sql_clean,
+                    "python_steps": res.get("python_steps", []),
+                    "logs": res.get("logs", []),
+                    "execution_time": res.get("execution_time", 0.0),
+                    "model_used": res.get("model_used"),
+                    "scope": scope_obj,
+                    "error": res.get("error"),
+                },
+            },
+        ],
+        update_timestamp=not is_new_conv,
     )
 
     return {
@@ -875,6 +924,82 @@ async def copilot_chat(
         "scope": scope_obj,
         "error": res.get("error"),
     }
+
+
+@app.post("/api/copilot/chat")
+async def copilot_chat(
+    req: CopilotChatRequest,
+    user_id: str = Depends(get_current_user_id),
+    active_project_id: str = Depends(get_active_project_id),
+    x_gemini_api_key: Optional[str] = Header(default=None, alias="X-Gemini-Api-Key"),
+) -> Dict[str, Any]:
+    pid = metadata_store.resolve_project_id(user_id, req.project_id or active_project_id)
+    api_key, key_mode, remaining = resolve_gemini_key(user_id, x_gemini_api_key)
+    return await asyncio.to_thread(
+        _execute_copilot_turn,
+        req,
+        user_id,
+        pid,
+        api_key,
+        key_mode,
+        remaining,
+        None,
+    )
+
+
+@app.post("/api/copilot/chat/stream")
+async def copilot_chat_stream(
+    req: CopilotChatRequest,
+    user_id: str = Depends(get_current_user_id),
+    active_project_id: str = Depends(get_active_project_id),
+    x_gemini_api_key: Optional[str] = Header(default=None, alias="X-Gemini-Api-Key"),
+) -> StreamingResponse:
+    """Stream real-time Co-Pilot execution stage events (SSE) followed by the final analytical payload."""
+    pid = metadata_store.resolve_project_id(user_id, req.project_id or active_project_id)
+    api_key, key_mode, remaining = resolve_gemini_key(user_id, x_gemini_api_key)
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[Optional[str]] = asyncio.Queue()
+
+    def _push(obj: Dict[str, Any]) -> None:
+        loop.call_soon_threadsafe(queue.put_nowait, f"data: {json.dumps(obj)}\n\n")
+
+    async def _worker() -> None:
+        try:
+            _push({"stage": "Analyzing schema & generating query..."})
+            payload = await asyncio.to_thread(
+                _execute_copilot_turn,
+                req,
+                user_id,
+                pid,
+                api_key,
+                key_mode,
+                remaining,
+                lambda stage_msg: _push({"stage": stage_msg}),
+            )
+            _push({"done": True, "payload": payload})
+        except Exception as exc:
+            _push({"error": str(exc)})
+        finally:
+            loop.call_soon_threadsafe(queue.put_nowait, None)
+
+    asyncio.create_task(_worker())
+
+    async def _event_generator():
+        while True:
+            item = await queue.get()
+            if item is None:
+                break
+            yield item
+
+    return StreamingResponse(
+        _event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 # ==========================================
@@ -903,10 +1028,13 @@ async def notebook_execute(
             else:
                 records, cols = [], []
             return {
-                "output_text": status_msg,
+                "output_text": "" if records else status_msg,
                 "dataframe_records": records,
+                "table_data": records,
+                "preview_rows": records,
                 "columns": cols,
                 "figures": [],
+                "has_chart": False,
                 "error": None,
                 "blocked": False,
                 "duration_ms": int((time.perf_counter() - t0) * 1000),
@@ -915,21 +1043,36 @@ async def notebook_execute(
             return {
                 "output_text": "",
                 "dataframe_records": [],
+                "table_data": [],
+                "preview_rows": [],
                 "columns": [],
                 "figures": [],
+                "has_chart": False,
                 "error": str(exc),
                 "blocked": False,
                 "duration_ms": int((time.perf_counter() - t0) * 1000),
             }
 
     res = sandbox.execute_detailed(req.code)
-    records = json.loads(res.dataframe.head(200).to_json(orient="records", date_format="iso")) if res.dataframe is not None else []
+    records = (
+        res.table_data
+        if res.table_data
+        else (
+            json.loads(res.dataframe.head(200).to_json(orient="records", date_format="iso"))
+            if res.dataframe is not None
+            else []
+        )
+    )
     cols = res.dataframe.columns.tolist() if res.dataframe is not None else []
+    figures_out = _serialize_figures(res.figures)
     return {
         "output_text": res.output_text,
         "dataframe_records": records,
+        "table_data": records,
+        "preview_rows": records,
         "columns": cols,
-        "figures": _serialize_figures(res.figures),
+        "figures": figures_out,
+        "has_chart": bool(res.has_chart or len(figures_out) > 0),
         "error": res.error,
         "blocked": res.blocked,
         "duration_ms": res.duration_ms,
@@ -947,7 +1090,10 @@ async def notebook_ai_generate(
     lh = _get_hydrated_lakehouse(user_id, project_id)
     _sync_user_layers(user_id, project_id, lh)
     agent = GenieAgent(lakehouse=lh, api_key=api_key)
-    code = agent.generate_notebook_code(req.prompt, target_mode=req.target_mode)
+    try:
+        code = agent.generate_notebook_code(req.prompt, target_mode=req.target_mode)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     return {
         "code": code,
         "target_mode": req.target_mode,
@@ -1278,6 +1424,7 @@ def _execute_dag_steps(
         logs=logs_text,
         duration_sec=duration,
     )
+    invalidate_workspace_cache(user_id, project_id)
 
     return {
         "run_id": run_id,

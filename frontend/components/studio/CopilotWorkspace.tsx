@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  chatCopilot,
+  chatCopilotStream,
   deleteConversation,
   deleteProjectConversations,
   fetchConversation,
@@ -138,6 +138,7 @@ export function CopilotWorkspace({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState<string>("Analyzing schema & generating query...");
   const [openDrawer, setOpenDrawer] = useState<Record<string, boolean>>({});
 
   // Context Scope Selector state
@@ -276,20 +277,21 @@ export function CopilotWorkspace({
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
+    setLoadingStage("Analyzing schema & generating query...");
 
     try {
       const historyPayload = messages.slice(-6).map((m) => ({
         role: m.role,
         content: m.content,
       }));
-      const res = await chatCopilot(
-        trimmed,
-        historyPayload,
+      const res = await chatCopilotStream(trimmed, {
+        chatHistory: historyPayload,
         selectedLayers,
         selectedTables,
-        activeConvId || undefined,
-        activeProjectId || undefined
-      );
+        conversationId: activeConvId || undefined,
+        projectId: activeProjectId || undefined,
+        onStage: (stage) => setLoadingStage(stage),
+      });
 
       if (res.conversation_id) {
         setActiveConvId(res.conversation_id);
@@ -645,10 +647,15 @@ export function CopilotWorkspace({
           ))}
 
           {loading && (
-            <div className="space-y-2.5 rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--bg-surface)] p-4">
-              <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--accent-primary)]">
-                <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[var(--accent-primary)]" />
-                Quarry Co-Pilot is running single-pass DuckDB SQL &amp; AST-verified Python...
+            <div className="space-y-2.5 rounded-xl border border-[var(--accent-primary)]/35 bg-[var(--bg-surface)] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--accent-primary)]">
+                  <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[var(--accent-primary)]" />
+                  <span>{loadingStage}</span>
+                </div>
+                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                  Single-Pass Mode
+                </span>
               </div>
               <div className="skeleton-shimmer h-4 w-2/3 rounded" />
               <div className="skeleton-shimmer h-16 w-full rounded-lg" />

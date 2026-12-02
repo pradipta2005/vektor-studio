@@ -1,5 +1,6 @@
 import ast
 import io
+import json
 import sys
 import time
 from dataclasses import dataclass, field
@@ -101,19 +102,16 @@ class ChartCollector:
 
 
 def _style_plotly_dark(fig: go.Figure) -> go.Figure:
-    """Apply clean dark-mode Linear/Hex-inspired styling to Plotly figures."""
+    """Apply clean transparent theme-neutral defaults to Plotly figures."""
     try:
         fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#0F1623",
-            plot_bgcolor="#090D16",
-            margin=dict(l=40, r=24, t=48, b=36),
-            font=dict(family="Inter, -apple-system, sans-serif", color="#E2E8F0", size=12),
-            title_font=dict(size=14, color="#F8FAFC"),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            margin=dict(l=42, r=24, t=48, b=38),
+            font=dict(family="Inter, -apple-system, sans-serif", size=12),
+            title_font=dict(size=14),
             legend=dict(bgcolor="rgba(0,0,0,0)"),
         )
-        fig.update_xaxes(gridcolor="#1E293B", zerolinecolor="#334155")
-        fig.update_yaxes(gridcolor="#1E293B", zerolinecolor="#334155")
     except Exception:
         pass
     return fig
@@ -124,6 +122,8 @@ class SandboxResult:
     output_text: str
     figures: List[Dict[str, Any]] = field(default_factory=list)
     dataframe: Optional[pd.DataFrame] = None
+    table_data: List[Dict[str, Any]] = field(default_factory=list)
+    has_chart: bool = False
     error: Optional[str] = None
     blocked: bool = False
     duration_ms: int = 0
@@ -249,30 +249,46 @@ class SafePythonSandbox:
         if stdout_text:
             parts.append(stdout_text)
 
+        table_records: List[Dict[str, Any]] = []
         if captured_result is not None:
             if isinstance(captured_result, pd.DataFrame):
                 result_df = captured_result
-                parts.append(captured_result.to_string(max_rows=20, max_cols=10))
+                table_records = json.loads(
+                    captured_result.head(200).to_json(orient="records", date_format="iso")
+                )
             elif isinstance(captured_result, pd.Series):
                 result_df = captured_result.to_frame()
-                parts.append(captured_result.to_string(max_rows=20))
+                table_records = json.loads(
+                    result_df.head(200).to_json(orient="records", date_format="iso")
+                )
             elif isinstance(captured_result, go.Figure):
-                title = captured_result.layout.title.text if captured_result.layout.title else "Plotly Chart"
-                parts.append(f"[Plotly Figure '{title}' generated]")
+                # Interactive chart is returned cleanly via structured `figures` and `has_chart`
+                pass
             else:
                 parts.append(str(captured_result))
 
-        output_text = "\n".join(parts) if parts else "Executed successfully (no stdout)."
-        if has_chart:
-            output_text += "\n[Interactive chart captured for display]"
+        if parts:
+            output_text = "\n".join(parts)
+        elif result_df is not None or has_chart:
+            output_text = ""
+        else:
+            output_text = "Executed successfully (no stdout)."
 
         return SandboxResult(
             output_text=output_text,
             figures=list(self.chart_collector.get_figures()),
             dataframe=result_df,
+            table_data=table_records,
+            has_chart=has_chart,
             duration_ms=int((time.perf_counter() - t0) * 1000),
         )
 
     def execute(self, code: str) -> str:
         """String-returning wrapper for LangChain/LangGraph tool invocation."""
-        return self.execute_detailed(code).output_text
+        res = self.execute_detailed(code)
+        chunks: List[str] = [res.output_text] if res.output_text else []
+        if res.dataframe is not None and not res.dataframe.empty:
+            chunks.append(res.dataframe.to_string(max_rows=20, max_cols=10))
+        if res.has_chart:
+            chunks.append(f"[{len(res.figures)} interactive chart(s) generated]")
+        return "\n".join(chunks) if chunks else "Executed successfully (no stdout)."

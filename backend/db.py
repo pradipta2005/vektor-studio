@@ -1024,11 +1024,12 @@ class MetadataStore:
         user_id: str,
         project_id: Optional[str] = None,
         title: str = "New Analysis",
+        conversation_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         pid = self.resolve_project_id(user_id, project_id)
         now = self._now_iso()
         payload = {
-            "id": str(uuid.uuid4()),
+            "id": conversation_id or str(uuid.uuid4()),
             "user_id": user_id,
             "project_id": pid,
             "title": (title or "New Analysis").strip()[:120],
@@ -1200,6 +1201,53 @@ class MetadataStore:
             self._write_local(user_id, store)
 
         return msg_payload
+
+    def append_conversation_messages_batch(
+        self,
+        user_id: str,
+        project_id: Optional[str],
+        conversation_id: str,
+        messages: List[Dict[str, Any]],
+        update_timestamp: bool = True,
+    ) -> List[Dict[str, Any]]:
+        """Persist multiple conversation_messages in a single round-trip."""
+        if not messages:
+            return []
+        now = self._now_iso()
+        payloads = []
+        for idx, m in enumerate(messages):
+            payloads.append({
+                "id": str(uuid.uuid4()),
+                "conversation_id": conversation_id,
+                "user_id": user_id,
+                "role": m["role"],
+                "content": m["content"],
+                "artifacts_json": m.get("artifacts_json") or {},
+                "created_at": self._now_iso() if idx == 0 else now,
+            })
+
+        if self.client is not None:
+            try:
+                res = self.client.table("conversation_messages").insert(payloads).execute()
+                if not res.data:
+                    raise RuntimeError("Batch insert into conversation_messages returned empty data.")
+                if update_timestamp:
+                    self.client.table("conversations").update({"updated_at": now}).eq("id", conversation_id).eq("user_id", user_id).execute()
+                return res.data
+            except Exception as exc:
+                self._raise_supabase_error("append_conversation_messages_batch", exc)
+
+        with self._lock:
+            store = self._read_local(user_id)
+            store["conversation_messages"].extend(payloads)
+            if update_timestamp:
+                for c in store["conversations"]:
+                    if c.get("id") == conversation_id:
+                        c["updated_at"] = now
+                        break
+            self._write_local(user_id, store)
+
+        return payloads
 
     def delete_conversation(self, user_id: str, conversation_id: str) -> bool:
         if self.client is not None:
