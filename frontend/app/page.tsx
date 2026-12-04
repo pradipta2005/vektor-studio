@@ -38,11 +38,24 @@ const SOFTWARE_APPLICATION_JSONLD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "DataFjord",
+  alternateName: "DataFjord Analytics Workbench",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   url: SITE_URL,
   description:
     "Deep-Dive Lakehouse & AI Analytics Workbench powered by isolated DuckDB Medallion pipelines, AST-guarded SQL & Python notebooks, Live Pulse BI boards, and AutoML.",
+  featureList: [
+    "Medallion Data Lakehouse (Bronze, Silver, Gold)",
+    "Sub-3s Streaming AI Data Co-Pilot",
+    "AST-Sandboxed SQL & Python Compute Canvas",
+    "No-Code Visual DAG Flow Engine",
+    "Automated Scikit-learn Model Foundry",
+  ],
+  author: {
+    "@type": "Person",
+    name: "Pradipta Khan",
+    url: "https://pradiptakhan.engineer",
+  },
   offers: {
     "@type": "Offer",
     price: "0",

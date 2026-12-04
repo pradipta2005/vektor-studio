@@ -25,7 +25,7 @@ const geistMono = localFont({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vektor-studio-lemon.vercel.app";
 const TITLE = "DataFjord — Deep-Dive Lakehouse & AI Analytics Workbench";
 const DESCRIPTION =
-  "Transform raw CSV, Excel & Parquet files into isolated DuckDB Medallion tables, AST-guarded SQL & Python notebooks, Live Pulse BI boards, and sub-3s AI Co-Pilot.";
+  "DataFjord is a Medallion Lakehouse and AI analytics workbench powered by DuckDB, SQL/Python notebooks, visual DAG ETL, and sub-3s AI Co-Pilot streaming.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
