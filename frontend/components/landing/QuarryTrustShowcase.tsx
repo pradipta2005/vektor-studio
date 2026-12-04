@@ -359,7 +359,7 @@ export function QuarryTrustShowcase() {
                 destroys organizational trust.
               </p>
               <p>
-                We built Quarry around a strict rule: the language model is a{" "}
+                We built DataFjord around a strict rule: the language model is a{" "}
                 <strong className="text-[var(--text-primary)]">
                   compiler, never a calculator
                 </strong>
@@ -371,7 +371,7 @@ export function QuarryTrustShowcase() {
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-5">
               <span className="font-mono text-xs text-[var(--text-muted)]">
-                Quarry Engineering &bull; Precision Data Lakehouse Principles
+                DataFjord Engineering &bull; Deep-Dive Lakehouse Principles
               </span>
               <Link
                 href="/security"

@@ -11,14 +11,14 @@ const LAYERS = [
     badge: "Runtime Sandbox",
     title: "AST Static Python Code Verification",
     summary:
-      "Before any Co-Pilot or Notebook Python snippet runs, Quarry parses the source code using Python's ast module and walks every AST node. Dangerous imports (os, sys, subprocess, socket, pathlib, shutil), unsafe built-ins (open, eval, exec, __import__), and dunder attribute escapes (__globals__, __subclasses__) are blocked deterministically prior to execution.",
+      "Before any Co-Pilot or Notebook Python snippet runs, DataFjord parses the source code using Python's ast module and walks every AST node. Dangerous imports (os, sys, subprocess, socket, pathlib, shutil), unsafe built-ins (open, eval, exec, __import__), and dunder attribute escapes (__globals__, __subclasses__) are blocked deterministically prior to execution.",
   },
   {
     icon: Database,
     badge: "Compute Isolation",
     title: "Per-Project Isolated DuckDB Instances",
     summary:
-      "Each Quarry project maps to a dedicated DuckDB database scoped cleanly by tenant user_id and project_id. Cold restarts or ephemeral container swaps automatically re-hydrate Bronze Storage objects and replay Silver/Gold lineage without mixing state across projects or users.",
+      "Each DataFjord project maps to a dedicated DuckDB database scoped cleanly by tenant user_id and project_id. Cold restarts or ephemeral container swaps automatically re-hydrate Bronze Storage objects and replay Silver/Gold lineage without mixing state across projects or users.",
   },
   {
     icon: Lock,
@@ -42,7 +42,7 @@ export default function SecurityArchitecturePage() {
       activeSection="security"
       eyebrow="Defense-in-Depth Security"
       title="Security & Isolation Architecture"
-      subtitle="How Quarry isolates tenant compute, prevents unsafe code execution, and safeguards analytical state end-to-end."
+      subtitle="How DataFjord isolates tenant compute, prevents unsafe code execution, and safeguards analytical state end-to-end."
       updatedAt="December 2026"
     >
       <div className="grid gap-4 md:grid-cols-2">
@@ -79,7 +79,7 @@ export default function SecurityArchitecturePage() {
               Ready to launch an isolated lakehouse workspace?
             </div>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Create your project inside Quarry and test AST verification + Bronze-to-Gold lineage live.
+              Create your project inside DataFjord and test AST verification + Bronze-to-Gold lineage live.
             </p>
           </div>
         </div>

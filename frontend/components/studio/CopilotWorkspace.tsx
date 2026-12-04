@@ -451,7 +451,7 @@ export function CopilotWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
                   <Sparkles className="h-4 w-4" />
-                  Quarry Co-Pilot &bull; Single-Pass OpenRouter ReAct Engine
+                  DataFjord Co-Pilot &bull; Single-Pass OpenRouter ReAct Engine
                 </div>
                 {activeProject && (
                   <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] text-slate-600 dark:border-white/10 dark:bg-[#06080F] dark:text-slate-400">
@@ -788,7 +788,7 @@ export function CopilotWorkspace({
               placeholder={
                 hasScope
                   ? "Ask Co-Pilot within your active scope..."
-                  : "Ask Quarry Co-Pilot about your tables, trends, anomalies, or AutoML..."
+                  : "Ask DataFjord Co-Pilot about your tables, trends, anomalies, or AutoML..."
               }
               className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-500"
             />

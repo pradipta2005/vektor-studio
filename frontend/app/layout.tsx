@@ -23,25 +23,25 @@ const geistMono = localFont({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vektor-studio-lemon.vercel.app";
-const TITLE = "Quarry — Where Raw Data Becomes Refined Intelligence";
+const TITLE = "DataFjord — Deep-Dive Lakehouse & AI Analytics Workbench";
 const DESCRIPTION =
-  "Ingest CSV, Parquet & JSON into isolated DuckDB Medallion workspaces with AST-guarded SQL & Python Co-Pilot, Live Pulse BI boards, and AutoML workflows.";
+  "Transform raw CSV, Excel & Parquet files into isolated DuckDB Medallion tables, AST-guarded SQL & Python notebooks, Live Pulse BI boards, and sub-3s AI Co-Pilot.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: TITLE,
-    template: "%s · Quarry",
+    template: "%s · DataFjord",
   },
   description: DESCRIPTION,
   keywords: [
+    "DataFjord",
     "Medallion Data Architecture",
     "DuckDB Lakehouse",
     "AI Data Analyst",
     "Automated ETL",
     "SQL & Python Notebook",
     "BI Dashboard",
-    "Quarry",
     "Autonomous Analytics",
   ],
   verification: {
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Quarry",
+    siteName: "DataFjord",
     title: TITLE,
     description: DESCRIPTION,
   },

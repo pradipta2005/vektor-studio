@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { TopGlassNavbar } from "@/components/ui/FloatingDockNav";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 
 interface DocumentShellProps {
   activeSection?: string;
@@ -53,10 +53,9 @@ export function DocumentShell({
 
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-2">
-            <QuarryLogo className="h-6 w-6" />
-            <span className="font-semibold text-[var(--text-primary)]">Quarry</span>
-            <span>&bull; Precision Data Lakehouse &amp; Autonomous Analytics Workbench</span>
+          <div className="flex items-center gap-2.5">
+            <DataFjordLogo variant="full" size="sm" />
+            <span>&bull; Deep-Dive Lakehouse &amp; AI Analytics Workbench</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/guide" className="hover:text-[var(--text-primary)]">

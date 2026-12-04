@@ -1,9 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#090D16" stroke="rgba(255, 255, 255, 0.16)" stroke-width="2" />
-  <!-- Top Stratum: Pure White -->
-  <rect x="12" y="15" width="36" height="8" rx="4" fill="#F8FAFC" />
-  <!-- Middle Stratum: Electric Cyan -->
-  <rect x="14" y="28" width="36" height="8" rx="4" fill="#06B6D4" />
-  <!-- Base Stratum: Amber Gold -->
-  <rect x="16" y="41" width="36" height="8" rx="4" fill="#F59E0B" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" fill="none">
+  <defs>
+    <linearGradient id="df-svg-cyan" x1="7" y1="8" x2="29" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <clipPath id="df-svg-clip">
+      <path d="M8.5 7.5 H19.2 C25.4 7.5 29 11.4 29 18 C29 24.6 25.4 28.5 19.2 28.5 H8.5 Z" />
+    </clipPath>
+  </defs>
+  <rect
+    x="1"
+    y="1"
+    width="34"
+    height="34"
+    rx="9"
+    fill="#070B14"
+    stroke="rgba(56, 189, 248, 0.28)"
+    stroke-width="1"
+  />
+  <g clip-path="url(#df-svg-clip)">
+    <path d="M6.5 8 L30.5 6.8 L30.5 12.8 L6.5 14 Z" fill="url(#df-svg-cyan)" />
+    <path d="M6.5 15.8 L30.5 14.6 L30.5 20.6 L6.5 21.8 Z" fill="#CBD5E1" />
+    <path d="M6.5 23.6 L30.5 22.4 L30.5 29 L6.5 29 Z" fill="#F59E0B" />
+    <path
+      d="M15.4 5.5 L20.4 5.5 L16.2 18.2 L21.4 30.5 L16.2 30.5 L11.8 18.2 Z"
+      fill="#070B14"
+    />
+  </g>
+  <path
+    d="M20.2 6.8 L16.3 18.2 L21.1 29.2"
+    stroke="rgba(56, 189, 248, 0.36)"
+    stroke-width="0.7"
+    stroke-linecap="round"
+  />
 </svg>

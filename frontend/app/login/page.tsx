@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, KeyRound, Mail, Zap } from "lucide-react";
 import { createBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   evaluatePasswordStrength,
@@ -187,11 +187,8 @@ export default function LoginPage() {
       {/* Left Brand Panel */}
       <div className="dot-grid relative hidden flex-col justify-between border-r border-[var(--border-subtle)] p-12 lg:flex">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <QuarryLogo className="h-8 w-8" />
-            <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-              Quarry
-            </span>
+          <Link href="/" className="flex items-center">
+            <DataFjordLogo variant="full" size="md" />
           </Link>
           <ThemeToggle />
         </div>
@@ -204,7 +201,7 @@ export default function LoginPage() {
             Your isolated DuckDB &amp; AI workspace awaits.
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Sign in to Quarry to persist Bronze/Silver/Gold tables, Compute Canvas notebooks, Live
+            Sign in to DataFjord to persist Bronze/Silver/Gold tables, Compute Canvas notebooks, Live
             Pulse boards, and AutoML experiments under your personal workspace.
           </p>
         </div>
@@ -218,9 +215,8 @@ export default function LoginPage() {
       <div className="flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md space-y-6">
           <div className="flex items-center justify-between lg:hidden">
-            <Link href="/" className="flex items-center gap-2">
-              <QuarryLogo className="h-7 w-7" />
-              <span className="font-bold text-[var(--text-primary)]">Quarry</span>
+            <Link href="/" className="flex items-center">
+              <DataFjordLogo variant="full" size="sm" />
             </Link>
             <ThemeToggle />
           </div>
@@ -244,12 +240,12 @@ export default function LoginPage() {
 
           <div className="vektor-card rounded-2xl p-6 sm:p-8">
             <h2 className="text-xl font-bold text-[var(--text-primary)]">
-              {mode === "signin" ? "Sign in to Quarry" : "Create your Quarry workspace"}
+              {mode === "signin" ? "Sign in to DataFjord" : "Create your DataFjord workspace"}
             </h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {mode === "signin"
                 ? "Access your isolated DuckDB Data Vault and Co-Pilot."
-                : "Create multi-project DuckDB workspaces powered by Quarry Smart Router."}
+                : "Create multi-project DuckDB workspaces powered by DataFjord Smart Router."}
             </p>
 
             {supabaseReady && (

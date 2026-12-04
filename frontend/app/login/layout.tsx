@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Enter the Workbench",
-  description: "Sign in to access your isolated Quarry data lakehouse workspaces.",
+  description: "Sign in to access your isolated DataFjord data lakehouse workspaces.",
   robots: {
     index: false,
     follow: false,

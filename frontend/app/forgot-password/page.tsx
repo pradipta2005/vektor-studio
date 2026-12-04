@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
 import { createBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function ForgotPasswordPage() {
@@ -42,9 +42,8 @@ export default function ForgotPasswordPage() {
   return (
     <div className="dot-grid flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)]">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <QuarryLogo className="h-8 w-8" />
-          <span className="text-sm font-bold tracking-tight">Quarry</span>
+        <Link href="/" className="flex items-center">
+          <DataFjordLogo variant="full" size="md" />
         </Link>
         <ThemeToggle />
       </header>
@@ -59,7 +58,7 @@ export default function ForgotPasswordPage() {
           </Link>
 
           <h1 className="mt-4 text-xl font-bold tracking-tight text-[var(--text-primary)]">
-            Reset your Quarry password
+            Reset your DataFjord password
           </h1>
           <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
             Enter your account email address and we will send a secure password recovery link to
@@ -74,7 +73,7 @@ export default function ForgotPasswordPage() {
               </div>
               <p className="mt-1.5 leading-relaxed">
                 Check <strong>{email}</strong> for a recovery link. Opening that link routes you
-                directly to Quarry&apos;s encrypted password reset screen.
+                directly to DataFjord&apos;s encrypted password reset screen.
               </p>
             </div>
           ) : (
@@ -121,7 +120,7 @@ export default function ForgotPasswordPage() {
       </main>
 
       <footer className="text-center font-mono text-[11px] text-[var(--text-muted)]">
-        Quarry Identity &amp; Recovery &bull; Protected by Supabase Auth
+        DataFjord Identity &amp; Recovery &bull; Protected by Supabase Auth
       </footer>
     </div>
   );

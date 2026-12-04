@@ -25,7 +25,7 @@ import { StaggerItem, StaggerReveal } from "@/components/ui/StaggerReveal";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 import { MedallionPipelineVisualizer } from "@/components/landing/MedallionPipelineVisualizer";
 import { QuarryTrustShowcase } from "@/components/landing/QuarryTrustShowcase";
 
@@ -37,12 +37,12 @@ const SITE_URL =
 const SOFTWARE_APPLICATION_JSONLD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Quarry",
+  name: "DataFjord",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   url: SITE_URL,
   description:
-    "Autonomous Data Lakehouse & AI Analytics Workbench powered by isolated DuckDB Medallion pipelines, AST-guarded SQL & Python notebooks, Live Pulse BI boards, and AutoML.",
+    "Deep-Dive Lakehouse & AI Analytics Workbench powered by isolated DuckDB Medallion pipelines, AST-guarded SQL & Python notebooks, Live Pulse BI boards, and AutoML.",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -50,11 +50,84 @@ const SOFTWARE_APPLICATION_JSONLD = {
   },
 };
 
+const TELEMETRY_METRICS = [
+  {
+    value: "2.85s",
+    label: "Uncached AI Streaming",
+    detail: "Single-pass OpenRouter ReAct synthesis",
+    accent: "text-cyan-500 dark:text-cyan-400",
+  },
+  {
+    value: "0.68s",
+    label: "Cached Query Hit",
+    detail: "Schema-aware deterministic DuckDB TTL cache",
+    accent: "text-sky-600 dark:text-sky-400",
+  },
+  {
+    value: "AST-Guarded",
+    label: "Python Sandbox",
+    detail: "Blocks unsafe imports & syscalls pre-exec",
+    accent: "text-emerald-600 dark:text-emerald-400",
+  },
+  {
+    value: "RLS Isolated",
+    label: "Multi-Tenant Storage",
+    detail: "Per-project DuckDB + Supabase auth.uid()",
+    accent: "text-amber-600 dark:text-amber-400",
+  },
+];
+
+const MEDALLION_STRATA = [
+  {
+    tier: "01 · Bronze Layer",
+    title: "Multi-Format Raw Ingestion",
+    subtitle: "Immutable Source Capture",
+    badge: "CSV · Excel · Parquet · JSON",
+    borderClass: "border-t-amber-500 hover:border-amber-400/60",
+    accentClass: "text-amber-600 dark:text-amber-400",
+    pillClass: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    points: [
+      "Stream raw uploads directly into isolated project schemas with zero silent mutations",
+      "Automatic Supabase Storage archiving for deterministic cold-restart re-hydration",
+      "Instant column profiling, null-rate diagnostics, and cardinality snapshots",
+    ],
+  },
+  {
+    tier: "02 · Silver Layer",
+    title: "Automated 1.5× IQR Cleansing & Visual DAGs",
+    subtitle: "Governed Transformation",
+    badge: "Dedupe · Impute · IQR Audit",
+    borderClass: "border-t-slate-400 hover:border-slate-300/70",
+    accentClass: "text-slate-600 dark:text-slate-300",
+    pillClass: "border-slate-400/30 bg-slate-500/10 text-slate-700 dark:text-slate-200",
+    points: [
+      "Smart cleanup recommendations infer median/mode imputation and text normalization",
+      "Statistical 1.5× IQR outlier flagging (_is_outlier column) preserves row auditability",
+      "Drag-and-drop Flow Engine chains stages with row-count anomaly alert gates",
+    ],
+  },
+  {
+    tier: "03 · Gold Layer",
+    title: "Sub-3s Co-Pilot, Polyglot Compute Canvas & Live Pulse BI",
+    subtitle: "Decision-Grade Intelligence",
+    badge: "SQL · Python · BI · AutoML",
+    borderClass: "border-t-cyan-400 hover:border-cyan-400/70",
+    accentClass: "text-sky-600 dark:text-cyan-300",
+    pillClass: "border-cyan-400/35 bg-cyan-400/10 text-sky-700 dark:text-cyan-300",
+    points: [
+      "Ask natural-language questions resolved via AST-guarded Python REPL and DuckDB SQL",
+      "Mix SQL, Python, AI prompt, and editorial Markdown cells inside Compute Canvas",
+      "Pin KPIs and 12 theme-reactive Plotly chart types straight onto Live Pulse boards",
+    ],
+  },
+];
+
 export default function LandingPage() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
   const [mousePos, setMousePos] = useState({ x: 50, y: 20 });
   const [activeTab, setActiveTab] = useState<PreviewTab>("lakehouse");
+  const [activeStratum, setActiveStratum] = useState<number>(2);
 
   const handleHeroMouse = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -77,15 +150,15 @@ export default function LandingPage() {
       {/* Editorial Kinetic Hero */}
       <section
         onMouseMove={handleHeroMouse}
-        className="dot-grid relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-24"
+        className="dot-grid relative overflow-hidden pt-32 pb-16 md:pt-40 md:pb-20"
       >
         {/* Theme-adaptive radial ambient spotlight */}
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-500"
           style={{
             background: isDark
-              ? `radial-gradient(680px circle at ${mousePos.x}% ${mousePos.y}%, rgba(56, 189, 248, 0.14), transparent 55%), radial-gradient(500px circle at ${100 - mousePos.x}% ${mousePos.y + 16}%, rgba(129, 140, 248, 0.10), transparent 55%)`
-              : `radial-gradient(680px circle at ${mousePos.x}% ${mousePos.y}%, rgba(2, 132, 199, 0.10), transparent 58%), radial-gradient(520px circle at ${100 - mousePos.x}% ${mousePos.y + 16}%, rgba(79, 70, 229, 0.08), transparent 58%)`,
+              ? `radial-gradient(680px circle at ${mousePos.x}% ${mousePos.y}%, rgba(56, 189, 248, 0.14), transparent 55%), radial-gradient(500px circle at ${100 - mousePos.x}% ${mousePos.y + 16}%, rgba(6, 182, 212, 0.10), transparent 55%)`
+              : `radial-gradient(680px circle at ${mousePos.x}% ${mousePos.y}%, rgba(2, 132, 199, 0.10), transparent 58%), radial-gradient(520px circle at ${100 - mousePos.x}% ${mousePos.y + 16}%, rgba(6, 182, 212, 0.08), transparent 58%)`,
           }}
         />
 
@@ -95,10 +168,13 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-3.5 py-1 text-xs font-medium text-[var(--accent-primary)]"
+              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-sky-700 dark:border-cyan-400/30 dark:bg-cyan-400/10 dark:text-cyan-300"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Quarry &bull; Precision Data Lakehouse &amp; Autonomous Analytics Workbench
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
+              </span>
+              MEDALLION LAKEHOUSE &bull; SUB-3S AI ANALYTICS
             </motion.div>
 
             <motion.h1
@@ -107,11 +183,11 @@ export default function LandingPage() {
               transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]"
             >
-              Where Raw Data{" "}
-              <span className="bg-gradient-to-r from-[#0284C7] via-[#4F46E5] to-[#F59E0B] bg-clip-text text-transparent dark:from-[#38BDF8] dark:via-[#818CF8] dark:to-[#FBBF24]">
-                Thinks, Cleans &amp; Visualizes
+              Carve{" "}
+              <span className="bg-gradient-to-r from-sky-500 via-cyan-400 to-amber-500 bg-clip-text text-transparent dark:from-sky-400 dark:via-cyan-300 dark:to-amber-400">
+                Deep Intelligence
               </span>{" "}
-              Itself
+              Out of Raw Data.
             </motion.h1>
 
             <motion.p
@@ -120,9 +196,11 @@ export default function LandingPage() {
               transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg"
             >
-              Ingest CSV, JSON, Parquet, or Excel into project-isolated DuckDB workspaces backed by
-              Supabase persistence, automate Bronze → Silver → Gold transforms, and ship executive BI
-              boards in minutes.
+              DataFjord transforms raw CSV, Excel, and Parquet files into audited{" "}
+              <span className="font-medium text-[var(--text-primary)]">
+                Bronze → Silver → Gold
+              </span>{" "}
+              DuckDB tables, AST-guarded SQL &amp; Python notebooks, and live interactive BI boards.
             </motion.p>
 
             <motion.div
@@ -131,16 +209,16 @@ export default function LandingPage() {
               transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
             >
-              <Link href="/studio">
+              <Link href="/login">
                 <MagneticButton className="px-6 py-3 text-sm">
-                  Start Free Workspace
+                  Launch Workbench
                   <ArrowRight className="h-4 w-4" />
                 </MagneticButton>
               </Link>
               <Link href="/guide">
                 <MagneticButton variant="secondary" className="px-6 py-3 text-sm">
                   <BookOpen className="h-4 w-4 text-[var(--accent-primary)]" />
-                  Explore Interactive Guide
+                  Read Architecture Guide
                 </MagneticButton>
               </Link>
             </motion.div>
@@ -158,7 +236,7 @@ export default function LandingPage() {
               aria-hidden="true"
               animate={{ y: [-6, 6, -6], opacity: [0.42, 0.68, 0.42] }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="pointer-events-none absolute -inset-6 -z-10 rounded-[28px] bg-gradient-to-r from-amber-500/15 via-cyan-500/20 to-indigo-500/15 blur-2xl"
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-[28px] bg-gradient-to-r from-amber-500/15 via-cyan-500/20 to-sky-500/15 blur-2xl"
             />
             <div className="glass-surface overflow-hidden rounded-2xl">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
@@ -167,7 +245,7 @@ export default function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-500/75" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/75" />
                   <span className="ml-2 font-mono text-xs text-[var(--text-muted)]">
-                    quarry / live-preview-stage
+                    datafjord / live-preview-stage
                   </span>
                 </div>
 
@@ -367,6 +445,95 @@ GROUP BY Region ORDER BY revenue DESC;`}
         </div>
       </section>
 
+      {/* Engineering Telemetry Strip + Interactive 3-Tier Medallion Strata Showcase */}
+      <section className="mx-auto max-w-6xl px-6 pb-16">
+        {/* 4-Column Glassmorphic Telemetry Bar */}
+        <RevealOnScroll>
+          <div className="glass-surface grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+            {TELEMETRY_METRICS.map((metric) => (
+              <div key={metric.label} className="px-5 py-4 transition-colors hover:bg-[var(--bg-elevated)]/40">
+                <div className={`font-mono text-2xl font-bold tracking-tight ${metric.accent}`}>
+                  {metric.value}
+                </div>
+                <div className="mt-1 text-xs font-semibold text-[var(--text-primary)]">
+                  {metric.label}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{metric.detail}</div>
+              </div>
+            ))}
+          </div>
+        </RevealOnScroll>
+
+        {/* Interactive 3-Tier Medallion Strata Showcase */}
+        <div className="mt-16">
+          <RevealOnScroll className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)]">
+                Three-Tier Glacial Strata
+              </span>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                Every stage governed from raw ingestion to executive boardroom.
+              </h2>
+            </div>
+            <span className="font-mono text-xs text-[var(--text-muted)]">
+              Click any stratum to inspect guarantees
+            </span>
+          </RevealOnScroll>
+
+          <StaggerReveal className="grid gap-5 lg:grid-cols-3">
+            {MEDALLION_STRATA.map((stratum, idx) => {
+              const isSelected = activeStratum === idx;
+              return (
+                <StaggerItem key={stratum.tier}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveStratum(idx)}
+                    className={`vektor-card flex h-full w-full flex-col justify-between rounded-2xl border-t-2 p-6 text-left transition-all duration-300 hover:-translate-y-1 ${stratum.borderClass} ${
+                      isSelected
+                        ? "ring-1 ring-[var(--accent-primary)]/45 shadow-[0_14px_34px_-12px_rgba(56,189,248,0.22)]"
+                        : ""
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`font-mono text-xs font-bold uppercase tracking-wider ${stratum.accentClass}`}>
+                          {stratum.tier}
+                        </span>
+                        <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium ${stratum.pillClass}`}>
+                          {stratum.badge}
+                        </span>
+                      </div>
+                      <h3 className="mt-3 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                        {stratum.title}
+                      </h3>
+                      <p className="mt-1 text-xs font-medium text-[var(--text-muted)]">
+                        {stratum.subtitle}
+                      </p>
+
+                      <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {stratum.points.map((pt) => (
+                          <li key={pt} className="flex items-start gap-2">
+                            <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${isSelected ? "bg-cyan-400" : "bg-[var(--text-muted)]"}`} />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-[11px]">
+                      <span className="font-mono text-[var(--text-muted)]">
+                        {isSelected ? "Active Stratum Focus" : "Inspect Stratum"}
+                      </span>
+                      <span className={`font-semibold ${stratum.accentClass}`}>→</span>
+                    </div>
+                  </button>
+                </StaggerItem>
+              );
+            })}
+          </StaggerReveal>
+        </div>
+      </section>
+
       {/* Ecosystem Stack Strip, Interactive Use Cases & Builder's Manifesto */}
       <QuarryTrustShowcase />
 
@@ -414,7 +581,7 @@ GROUP BY Region ORDER BY revenue DESC;`}
                 </span>
               </div>
               <h3 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">
-                Quarry Co-Pilot
+                DataFjord Co-Pilot
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 Conversational analyst equipped with DuckDB Text-to-SQL and an AST-guarded Python
@@ -542,7 +709,7 @@ GROUP BY Region ORDER BY revenue DESC;`}
                 },
                 {
                   icon: <Activity className="h-4 w-4 text-[var(--accent-primary)]" />,
-                  title: "Quarry Smart Model Router",
+                  title: "DataFjord Smart Model Router",
                   desc: "Automatic low-latency OpenRouter & Gemini routing configured securely server-side.",
                 },
               ].map((item) => (
@@ -567,10 +734,9 @@ GROUP BY Region ORDER BY revenue DESC;`}
 
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-2">
-            <QuarryLogo className="h-6 w-6" />
-            <span className="font-semibold text-[var(--text-primary)]">Quarry</span>
-            <span>&bull; Precision Data Lakehouse &amp; Autonomous Analytics Workbench</span>
+          <div className="flex items-center gap-2.5">
+            <DataFjordLogo variant="full" size="sm" />
+            <span>&bull; Deep-Dive Lakehouse &amp; AI Analytics Workbench</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/guide" className="hover:text-[var(--text-primary)]">

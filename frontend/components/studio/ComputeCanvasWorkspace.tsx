@@ -445,11 +445,11 @@ export function ComputeCanvasWorkspace({
         };
       }),
     };
-    downloadFile("quarry_canvas.ipynb", JSON.stringify(nb, null, 2), "application/x-ipynb+json");
+    downloadFile("datafjord_canvas.ipynb", JSON.stringify(nb, null, 2), "application/x-ipynb+json");
   };
 
   const exportPy = () => {
-    const lines = ["# Quarry Compute Canvas Export", ""];
+    const lines = ["# DataFjord Compute Canvas Export", ""];
     cells.forEach((c, idx) => {
       lines.push(`# %% [${idx + 1}] ${c.lang}`);
       if (c.lang === "Markdown" || c.lang === "AI Prompt") {
@@ -461,7 +461,7 @@ export function ComputeCanvasWorkspace({
       }
       lines.push("");
     });
-    downloadFile("quarry_canvas.py", lines.join("\n"), "text/x-python");
+    downloadFile("datafjord_canvas.py", lines.join("\n"), "text/x-python");
   };
 
   return (

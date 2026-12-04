@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -34,11 +34,8 @@ export function TopGlassNavbar({
   return (
     <header className="fixed inset-x-0 top-4 z-50 mx-auto max-w-6xl px-4">
       <div className="glass-surface flex items-center justify-between rounded-2xl px-4 py-2.5">
-        <Link href="/" className="flex items-center gap-2.5">
-          <QuarryLogo className="h-8 w-8" />
-          <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
-            Quarry
-          </span>
+        <Link href="/" className="flex items-center">
+          <DataFjordLogo variant="full" size="md" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

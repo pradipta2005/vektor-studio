@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShieldCheck, X } from "lucide-react";
 
-const COOKIE_DISMISSED_KEY = "quarry_cookie_notice_v1";
+const COOKIE_DISMISSED_KEY = "datafjord_cookie_notice_v1";
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
@@ -57,7 +57,7 @@ export function CookieBanner() {
           </div>
 
           <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            Quarry uses essential Supabase session cookies and local storage solely for
+            DataFjord uses essential Supabase session cookies and local storage solely for
             authentication, active project routing, and light/dark theme preferences. Zero ad
             trackers.{" "}
             <Link href="/privacy" className="font-medium text-[var(--accent-primary)] hover:underline">

@@ -9,17 +9,17 @@ const SECTIONS = [
   {
     icon: ShieldCheck,
     title: "1. Account & Authentication Data",
-    body: "When you register with Quarry via email/password or OAuth (Google or GitHub), we store your authentication identifier (user UUID), email address, and optional profile metadata (display name, role title, organization, bio, avatar) solely to provision and secure your tenant workspaces.",
+    body: "When you register with DataFjord via email/password or OAuth (Google or GitHub), we store your authentication identifier (user UUID), email address, and optional profile metadata (display name, role title, organization, bio, avatar) solely to provision and secure your tenant workspaces.",
   },
   {
     icon: Database,
     title: "2. 100% Customer Dataset Ownership",
-    body: "You retain complete ownership and intellectual property rights over every CSV, JSON, Excel, or Parquet dataset uploaded to Quarry, as well as all transformed tables, saved notebooks, BI dashboard definitions, SQL queries, workflows, and trained AutoML metrics.",
+    body: "You retain complete ownership and intellectual property rights over every CSV, JSON, Excel, or Parquet dataset uploaded to DataFjord, as well as all transformed tables, saved notebooks, BI dashboard definitions, SQL queries, workflows, and trained AutoML metrics.",
   },
   {
     icon: Lock,
     title: "3. Zero-Training Commitment on Customer Datasets",
-    body: "Quarry never uses your uploaded datasets, table schemas, SQL queries, or Co-Pilot conversations to train foundation models or third-party AI systems. Model prompts contain only the minimal schema headers and aggregated slices necessary to answer your active request.",
+    body: "DataFjord never uses your uploaded datasets, table schemas, SQL queries, or Co-Pilot conversations to train foundation models or third-party AI systems. Model prompts contain only the minimal schema headers and aggregated slices necessary to answer your active request.",
   },
   {
     icon: Lock,
@@ -29,7 +29,7 @@ const SECTIONS = [
   {
     icon: Trash2,
     title: "5. Cascading Deletion & Right to Erase",
-    body: "You may delete individual datasets (which automatically cascades across downstream Medallion layers) or delete entire projects at any time from Quarry. Deleting a project immediately removes its isolated DuckDB file, Supabase Storage objects, metadata rows, saved dashboards, notebooks, flows, and conversation history.",
+    body: "You may delete individual datasets (which automatically cascades across downstream Medallion layers) or delete entire projects at any time from DataFjord. Deleting a project immediately removes its isolated DuckDB file, Supabase Storage objects, metadata rows, saved dashboards, notebooks, flows, and conversation history.",
   },
 ];
 
@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
     <DocumentShell
       eyebrow="Legal & Data Governance"
       title="Privacy Policy"
-      subtitle="How Quarry handles your identity, protects dataset sovereignty, and enforces zero-training guarantees."
+      subtitle="How DataFjord handles your identity, protects dataset sovereignty, and enforces zero-training guarantees."
       updatedAt="December 2026"
     >
       {SECTIONS.map((sec) => {

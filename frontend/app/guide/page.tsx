@@ -78,7 +78,7 @@ export default function InteractiveGuidePage() {
             transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="mt-4 max-w-2xl text-base text-[var(--text-secondary)]"
           >
-            Explore how Quarry processes data across Bronze, Silver, and Gold strata before
+            Explore how DataFjord processes data across Bronze, Silver, and Gold strata before
             powering Co-Pilot conversations and slicer-driven dashboards.
           </motion.p>
         </div>
@@ -201,7 +201,7 @@ export default function InteractiveGuidePage() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="max-w-xl">
                   <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent-secondary)]">
-                    <Sparkles className="h-4 w-4" /> STEP 03 &bull; QUERY WITH QUARRY CO-PILOT
+                    <Sparkles className="h-4 w-4" /> STEP 03 &bull; QUERY WITH DATAFJORD CO-PILOT
                   </div>
                   <h2 className="mt-2 text-xl font-bold text-[var(--text-primary)]">
                     Natural language → DuckDB SQL + AST-verified Python + Plotly
@@ -333,7 +333,7 @@ fig.update_layout(showlegend=False)`}
         <RevealOnScroll delay={0.1} className="mt-12 flex justify-center">
           <Link href="/studio">
             <MagneticButton className="px-7 py-3 text-sm">
-              Launch Quarry Now
+              Launch DataFjord Now
               <ArrowRight className="h-4 w-4" />
             </MagneticButton>
           </Link>

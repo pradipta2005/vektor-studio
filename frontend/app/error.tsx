@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 
 export default function GlobalErrorPage({
   error,
@@ -14,19 +14,19 @@ export default function GlobalErrorPage({
 }) {
   useEffect(() => {
     // Log sanitized boundary trace for diagnostics without exposing secrets
-    console.error("[Quarry ErrorBoundary]", error.message);
+    console.error("[DataFjord ErrorBoundary]", error.message);
   }, [error]);
 
   return (
     <div className="dot-grid flex min-h-screen flex-col items-center justify-center bg-[var(--bg-canvas)] px-6 text-center text-[var(--text-primary)]">
       <div className="vektor-card max-w-md rounded-2xl p-8">
         <div className="mx-auto flex items-center justify-center gap-2.5">
-          <QuarryLogo className="h-10 w-10" interactive={false} />
+          <DataFjordLogo variant="mark" size="lg" />
           <AlertTriangle className="h-6 w-6 text-amber-500" />
         </div>
 
         <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
-          Something interrupted Quarry&apos;s UI render
+          Something interrupted DataFjord&apos;s UI render
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
           Your datasets, SQL views, and Supabase records remain safe. Click retry below to recover

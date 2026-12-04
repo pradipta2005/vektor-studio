@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { QuarryLogo } from "@/components/ui/QuarryLogo";
+import { DataFjordLogo } from "@/components/brand/DataFjordLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   evaluatePasswordStrength,
@@ -65,9 +65,8 @@ export default function ResetPasswordPage() {
   return (
     <div className="dot-grid flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)]">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <QuarryLogo className="h-8 w-8" />
-          <span className="text-sm font-bold tracking-tight">Quarry</span>
+        <Link href="/" className="flex items-center">
+          <DataFjordLogo variant="full" size="md" />
         </Link>
         <ThemeToggle />
       </header>
@@ -78,7 +77,7 @@ export default function ResetPasswordPage() {
             Choose a new password
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Set a new Enterprise-Grade password for your Quarry workspace.
+            Set a new Enterprise-Grade password for your DataFjord workspace.
           </p>
 
           {done ? (
@@ -89,12 +88,12 @@ export default function ResetPasswordPage() {
                   Password updated successfully
                 </div>
                 <p className="mt-1.5">
-                  Your Quarry credentials have been updated. You can continue straight into the
+                  Your DataFjord credentials have been updated. You can continue straight into the
                   workbench.
                 </p>
               </div>
               <MagneticButton onClick={() => router.push("/studio")} className="w-full py-2.5">
-                Open Quarry Workbench <ArrowRight className="h-4 w-4" />
+                Open DataFjord Workbench <ArrowRight className="h-4 w-4" />
               </MagneticButton>
             </div>
           ) : (
