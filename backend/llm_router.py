@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import copy
 import hashlib
 import os
@@ -5,9 +7,6 @@ import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
-
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_openai import ChatOpenAI
 
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
@@ -167,7 +166,9 @@ def _build_openrouter_llm(
     api_key: str,
     max_tokens: int,
     timeout: float = 12.0,
-) -> ChatOpenAI:
+) -> Any:
+    from langchain_openai import ChatOpenAI
+
     return ChatOpenAI(
         model=model_name,
         api_key=api_key,
@@ -189,7 +190,9 @@ def _build_gemini_llm(
     api_key: str,
     max_tokens: int,
     timeout: float = 12.0,
-) -> ChatGoogleGenerativeAI:
+) -> Any:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
     return ChatGoogleGenerativeAI(
         model=model_name,
         google_api_key=api_key,

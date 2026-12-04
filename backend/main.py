@@ -17,29 +17,7 @@ from pydantic import BaseModel, Field
 load_dotenv()
 
 from auth import get_current_user_id, resolve_gemini_key
-from bi_engine import (
-    CHART_TYPES,
-    apply_slicers,
-    build_chart_json,
-    compute_agg,
-    detect_column_roles,
-    format_metric,
-    load_selected_tables,
-)
-from core.agent import GenieAgent
-from core.automl import AutoMLTrainer
-from core.lakehouse import (
-    close_and_delete_project_lakehouse,
-    get_user_lakehouse,
-    hydrate_project_workspace,
-    invalidate_workspace_cache,
-    is_workspace_hydrated,
-    read_uploaded_file,
-    sanitize_identifier,
-)
-from core.sandbox import SafePythonSandbox
 from db import SupabasePersistenceError, metadata_store
-from demo_seed import seed_enterprise_demo
 
 app = FastAPI(
     title="Quarry API",
@@ -129,12 +107,24 @@ def _sync_user_layers(user_id: str, project_id: str, lh: Any, force: bool = Fals
 
 def _get_hydrated_lakehouse(user_id: str, project_id: str) -> Any:
     """Return the project's DuckDB lakehouse, skipping Supabase calls when already in `_HYDRATED_WORKSPACES`."""
+    from core.lakehouse import (
+        get_user_lakehouse,
+        hydrate_project_workspace,
+        is_workspace_hydrated,
+    )
+
     lh = get_user_lakehouse(user_id, project_id)
     if not is_workspace_hydrated(user_id, project_id) and not getattr(lh, "_hydrated", False):
         summary = hydrate_project_workspace(user_id, project_id, metadata_store)
         setattr(lh, "_last_hydration", summary)
         _SYNCED_LAYERS_CACHE.add((str(user_id), str(project_id)))
     return lh
+
+
+def _invalidate_workspace_cache(user_id: str, project_id: str) -> None:
+    from core.lakehouse import invalidate_workspace_cache
+
+    invalidate_workspace_cache(user_id, project_id)
 
 
 async def get_active_project_id(
@@ -258,8 +248,16 @@ class WorkflowRunRequest(BaseModel):
 # HEALTH & ACCOUNT PROFILE
 # ==========================================
 
+@app.api_route("/api/ping", methods=["GET", "HEAD"])
+async def ping() -> Dict[str, str]:
+    """Lightweight uptime probe for cron-job.org (zero DB, DuckDB, or LLM overhead)."""
+    return {"status": "ok"}
+
+
 @app.get("/api/health")
 async def health_check() -> Dict[str, Any]:
+    from bi_engine import CHART_TYPES
+
     return {
         "status": "ok",
         "service": "vektor-studio-backend",
@@ -315,6 +313,8 @@ async def create_project(
         description=req.description,
     )
     # Initialize isolated DuckDB file cleanly
+    from core.lakehouse import get_user_lakehouse
+
     get_user_lakehouse(user_id, project["id"])
     return {"status": "created", "project": project}
 
@@ -343,7 +343,9 @@ async def delete_project(
 ) -> Dict[str, Any]:
     _clear_project_nb_namespaces(user_id, project_id)
     _SYNCED_LAYERS_CACHE.discard((str(user_id), str(project_id)))
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
+    from core.lakehouse import close_and_delete_project_lakehouse
+
     duckdb_removed = close_and_delete_project_lakehouse(user_id, project_id)
     cleanup = metadata_store.delete_project(user_id=user_id, project_id=project_id)
     return {
@@ -438,7 +440,7 @@ async def create_layer(
         project_id=project_id,
     )
     _SYNCED_LAYERS_CACHE.discard((str(user_id), str(project_id)))
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
     return {
         "status": "created",
         "project_id": project_id,
@@ -493,6 +495,8 @@ async def upload_dataset(
     user_id: str = Depends(get_current_user_id),
     project_id: str = Depends(get_active_project_id),
 ) -> Dict[str, Any]:
+    from core.lakehouse import read_uploaded_file, sanitize_identifier
+
     lh = _get_hydrated_lakehouse(user_id, project_id)
     fname = file.filename or "uploaded.csv"
     raw_bytes = await file.read()
@@ -523,7 +527,7 @@ async def upload_dataset(
         transformations_applied=[],
         project_id=project_id,
     )
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
     return {"status": "ingested", "project_id": project_id, **res}
 
 
@@ -532,6 +536,8 @@ async def load_demo_datasets(
     user_id: str = Depends(get_current_user_id),
     project_id: str = Depends(get_active_project_id),
 ) -> Dict[str, Any]:
+    from demo_seed import seed_enterprise_demo
+
     lh = _get_hydrated_lakehouse(user_id, project_id)
     layers = _sync_user_layers(user_id, project_id, lh)
     summary = seed_enterprise_demo(lh)
@@ -552,7 +558,7 @@ async def load_demo_datasets(
                 transformations_applied=item.get("transformations_applied") or [{"id": "demo_seed", "description": "Seeded Enterprise Demo"}],
                 project_id=project_id,
             )
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
     return {"user_id": user_id, "project_id": project_id, **summary, "layers": layers, "catalog": catalog}
 
 
@@ -610,7 +616,7 @@ async def transform_dataset_endpoint(
         project_id=project_id,
     )
     _SYNCED_LAYERS_CACHE.discard((str(user_id), str(project_id)))
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
     return {"status": "transformed", "project_id": project_id, **res}
 
 
@@ -645,11 +651,13 @@ async def promote_dataset(
                 transformations_applied=res.get("transformations_applied") or [],
                 project_id=project_id,
             )
-            invalidate_workspace_cache(user_id, project_id)
+            _invalidate_workspace_cache(user_id, project_id)
             return {"status": "promoted_to_silver", "project_id": project_id, **res}
 
         silver_fqn = table_name if "." in table_name else f"silver.{table_name}"
         if req.sql_query:
+            from core.lakehouse import sanitize_identifier
+
             gold_name = req.target_table_name or f"gold_{sanitize_identifier(table_name)}"
             res = lh.create_gold_from_sql(
                 gold_table=gold_name,
@@ -669,7 +677,7 @@ async def promote_dataset(
                 transformations_applied=res.get("transformations_applied") or [{"id": "sql_query", "params": {"sql": req.sql_query}}],
                 project_id=project_id,
             )
-            invalidate_workspace_cache(user_id, project_id)
+            _invalidate_workspace_cache(user_id, project_id)
             return {"status": "materialized_gold", "project_id": project_id, "tables": [res]}
         else:
             outs = lh.auto_build_gold_star_schema(silver_fqn)
@@ -686,7 +694,7 @@ async def promote_dataset(
                     transformations_applied=[{"id": "gold_star_schema"}],
                     project_id=project_id,
                 )
-            invalidate_workspace_cache(user_id, project_id)
+            _invalidate_workspace_cache(user_id, project_id)
             return {"status": "materialized_gold", "project_id": project_id, "tables": outs}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -749,7 +757,7 @@ async def delete_dataset_cascade(
     lh.delete_tables(all_to_delete)
     storage_paths = metadata_store.delete_datasets_by_names(user_id, all_to_delete, project_id=project_id)
     removed_storage = metadata_store.delete_storage_objects(storage_paths)
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
 
     return {
         "status": "deleted",
@@ -851,6 +859,8 @@ def _execute_copilot_turn(
                 history = [{"role": m["role"], "content": m["content"]} for m in conv_data["messages"][-6:]]
             else:
                 history = []
+
+        from core.agent import GenieAgent
 
         agent = GenieAgent(lakehouse=lh, api_key=api_key)
         res = agent.run(
@@ -1012,6 +1022,8 @@ async def notebook_execute(
     user_id: str = Depends(get_current_user_id),
     project_id: str = Depends(get_active_project_id),
 ) -> Dict[str, Any]:
+    from core.sandbox import SafePythonSandbox
+
     lh = _get_hydrated_lakehouse(user_id, project_id)
     ns = _get_nb_namespace(user_id, project_id, req.session_id)
     sandbox = SafePythonSandbox(lakehouse=lh, shared_namespace=ns)
@@ -1086,6 +1098,8 @@ async def notebook_ai_generate(
     project_id: str = Depends(get_active_project_id),
     x_gemini_api_key: Optional[str] = Header(default=None, alias="X-Gemini-Api-Key"),
 ) -> Dict[str, Any]:
+    from core.agent import GenieAgent
+
     api_key, key_mode, remaining = resolve_gemini_key(user_id, x_gemini_api_key)
     lh = _get_hydrated_lakehouse(user_id, project_id)
     _sync_user_layers(user_id, project_id, lh)
@@ -1148,6 +1162,15 @@ async def bi_query(
     user_id: str = Depends(get_current_user_id),
     project_id: str = Depends(get_active_project_id),
 ) -> Dict[str, Any]:
+    from bi_engine import (
+        apply_slicers,
+        build_chart_json,
+        compute_agg,
+        detect_column_roles,
+        format_metric,
+        load_selected_tables,
+    )
+
     lh = _get_hydrated_lakehouse(user_id, project_id)
     raw_df = load_selected_tables(lh, req.tables)
     if raw_df.empty:
@@ -1199,6 +1222,8 @@ async def automl_train(
     user_id: str = Depends(get_current_user_id),
     project_id: str = Depends(get_active_project_id),
 ) -> Dict[str, Any]:
+    from core.automl import AutoMLTrainer
+
     lh = _get_hydrated_lakehouse(user_id, project_id)
     trainer = AutoMLTrainer(lakehouse=lh)
     try:
@@ -1424,7 +1449,7 @@ def _execute_dag_steps(
         logs=logs_text,
         duration_sec=duration,
     )
-    invalidate_workspace_cache(user_id, project_id)
+    _invalidate_workspace_cache(user_id, project_id)
 
     return {
         "run_id": run_id,

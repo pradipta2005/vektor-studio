@@ -1,13 +1,35 @@
+from __future__ import annotations
+
 import json
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-import numpy as np
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
+if TYPE_CHECKING:
+    import pandas as pd
+    import plotly.graph_objects as go
+    from core.lakehouse import LakehouseManager
 
-from core.lakehouse import LakehouseManager
-from core.sandbox import _style_plotly_dark
+np: Any = None
+pd: Any = None
+px: Any = None
+go: Any = None
+_style_plotly_dark: Any = None
+
+
+def _ensure_bi_deps() -> None:
+    global np, pd, px, go, _style_plotly_dark
+    if pd is not None:
+        return
+    import numpy as _np
+    import pandas as _pd
+    import plotly.express as _px
+    import plotly.graph_objects as _go
+    from core.sandbox import _style_plotly_dark as _style_fn
+
+    np = _np
+    pd = _pd
+    px = _px
+    go = _go
+    _style_plotly_dark = _style_fn
 
 
 CHART_TYPES = [
@@ -27,6 +49,7 @@ CHART_TYPES = [
 
 
 def detect_column_roles(df: pd.DataFrame) -> Tuple[List[str], List[str], List[str]]:
+    _ensure_bi_deps()
     date_cols: List[str] = []
     num_cols: List[str] = []
     cat_cols: List[str] = []
@@ -53,6 +76,7 @@ def detect_column_roles(df: pd.DataFrame) -> Tuple[List[str], List[str], List[st
 
 
 def load_selected_tables(lakehouse: LakehouseManager, tables: List[str]) -> pd.DataFrame:
+    _ensure_bi_deps()
     if not tables:
         return pd.DataFrame()
     s0, t0 = tables[0].split(".", 1)
@@ -76,6 +100,7 @@ def load_selected_tables(lakehouse: LakehouseManager, tables: List[str]) -> pd.D
 
 
 def apply_slicers(df: pd.DataFrame, slicers: Dict[str, Any]) -> pd.DataFrame:
+    _ensure_bi_deps()
     if df.empty or not slicers:
         return df
     work = df.copy()
@@ -103,6 +128,7 @@ def apply_slicers(df: pd.DataFrame, slicers: Dict[str, Any]) -> pd.DataFrame:
 
 
 def format_metric(val: float, fmt: str) -> str:
+    _ensure_bi_deps()
     if pd.isna(val):
         return "—"
     if fmt == "Currency ($)":
@@ -122,6 +148,7 @@ def format_metric(val: float, fmt: str) -> str:
 
 
 def compute_agg(series: pd.Series, agg: str) -> float:
+    _ensure_bi_deps()
     if series.empty:
         return 0.0
     if agg == "COUNT":
@@ -178,6 +205,7 @@ def _apply_granularity(series: pd.Series, gran: str) -> pd.Series:
 
 def build_chart_json(df: pd.DataFrame, spec: Dict[str, Any]) -> Dict[str, Any]:
     """Build any of the 12 Enterprise BI visual types and return JSON-serializable figure or table."""
+    _ensure_bi_deps()
     if df.empty:
         return {"id": spec.get("id"), "title": spec.get("title", ""), "chart_type": spec.get("chart_type"), "figure_json": None, "table_records": None}
 

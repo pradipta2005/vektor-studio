@@ -1,27 +1,61 @@
+from __future__ import annotations
+
 import ast
 import io
 import json
 import sys
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-from core.lakehouse import ensure_pandas
+if TYPE_CHECKING:
+    import pandas as pd
+    import plotly.graph_objects as go
+    import matplotlib.pyplot as plt
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-import plotly.io as pio
-import scipy
-from scipy import stats
+ensure_pandas: Any = None
+matplotlib: Any = None
+plt: Any = None
+np: Any = None
+pd: Any = None
+px: Any = None
+go: Any = None
+pio: Any = None
+scipy: Any = None
+stats: Any = None
 
-pio.renderers.default = "json"
-go.Figure.show = lambda self, *args, **kwargs: None
-plt.show = lambda *args, **kwargs: None
+
+def _ensure_sandbox_libs() -> None:
+    """Lazy-load heavy scientific & visualization libraries only when sandbox executes."""
+    global ensure_pandas, matplotlib, plt, np, pd, px, go, pio, scipy, stats
+    if pd is not None:
+        return
+    from core.lakehouse import ensure_pandas as _ensure_pandas
+    import matplotlib as _matplotlib
+    _matplotlib.use("Agg")
+    import matplotlib.pyplot as _plt
+    import numpy as _np
+    import pandas as _pd
+    import plotly.express as _px
+    import plotly.graph_objects as _go
+    import plotly.io as _pio
+    import scipy as _scipy
+    from scipy import stats as _stats
+
+    _pio.renderers.default = "json"
+    _go.Figure.show = lambda self, *args, **kwargs: None
+    _plt.show = lambda *args, **kwargs: None
+
+    ensure_pandas = _ensure_pandas
+    matplotlib = _matplotlib
+    plt = _plt
+    np = _np
+    pd = _pd
+    px = _px
+    go = _go
+    pio = _pio
+    scipy = _scipy
+    stats = _stats
 
 
 class CodeGuardrail:
@@ -145,6 +179,8 @@ class SafePythonSandbox:
         self._ensure_base_bindings()
 
     def _ensure_base_bindings(self) -> None:
+        _ensure_sandbox_libs()
+
         def load_table(fqn: str) -> pd.DataFrame:
             if self.lakehouse is None:
                 raise RuntimeError("Lakehouse backend is not attached.")

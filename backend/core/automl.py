@@ -1,35 +1,15 @@
+from __future__ import annotations
+
 import os
 import tempfile
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-import joblib
-import numpy as np
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import (
-    GradientBoostingClassifier,
-    GradientBoostingRegressor,
-    RandomForestClassifier,
-    RandomForestRegressor,
-)
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.metrics import (
-    accuracy_score,
-    f1_score,
-    mean_absolute_error,
-    mean_squared_error,
-    r2_score,
-)
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
-
-from core.lakehouse import LakehouseManager
-from core.sandbox import _style_plotly_dark
+if TYPE_CHECKING:
+    import pandas as pd
+    import plotly.graph_objects as go
+    from sklearn.pipeline import Pipeline
+    from core.lakehouse import LakehouseManager
 
 
 class AutoMLTrainer:
@@ -45,6 +25,8 @@ class AutoMLTrainer:
 
     @staticmethod
     def infer_task_type(series: pd.Series) -> str:
+        import pandas as pd
+
         if pd.api.types.is_bool_dtype(series) or not pd.api.types.is_numeric_dtype(series):
             return "classification"
         if series.nunique(dropna=True) <= 10:
@@ -52,6 +34,9 @@ class AutoMLTrainer:
         return "regression"
 
     def _prepare_features(self, df: pd.DataFrame, target_col: str) -> Tuple[pd.DataFrame, pd.Series, List[str], List[str]]:
+        import numpy as np
+        import pandas as pd
+
         work = df.dropna(subset=[target_col]).copy()
         y = work[target_col]
         X = work.drop(columns=[target_col])
@@ -87,6 +72,29 @@ class AutoMLTrainer:
         test_size: float = 0.2,
         random_state: int = 42,
     ) -> Dict[str, Any]:
+        import joblib
+        import numpy as np
+        import pandas as pd
+        from sklearn.compose import ColumnTransformer
+        from sklearn.ensemble import (
+            GradientBoostingClassifier,
+            GradientBoostingRegressor,
+            RandomForestClassifier,
+            RandomForestRegressor,
+        )
+        from sklearn.impute import SimpleImputer
+        from sklearn.linear_model import LinearRegression, LogisticRegression
+        from sklearn.metrics import (
+            accuracy_score,
+            f1_score,
+            mean_absolute_error,
+            mean_squared_error,
+            r2_score,
+        )
+        from sklearn.model_selection import train_test_split
+        from sklearn.pipeline import Pipeline
+        from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
+
         schema, tbl = table_fqn.split(".", 1) if "." in table_fqn else ("silver", table_fqn)
         df = self.lakehouse.get_table_df(schema, tbl)
 
@@ -221,6 +229,11 @@ class AutoMLTrainer:
     def _build_feature_importance_fig(self, pipeline: Optional[Pipeline], model_name: str) -> Optional[go.Figure]:
         if pipeline is None:
             return None
+        import numpy as np
+        import pandas as pd
+        import plotly.express as px
+        from core.sandbox import _style_plotly_dark
+
         try:
             prep = pipeline.named_steps["preprocessor"]
             model = pipeline.named_steps["model"]

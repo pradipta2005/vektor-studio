@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import io
 import json
 import logging
@@ -7,11 +9,28 @@ import tempfile
 import threading
 import time
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set, Tuple, Union
 
-import duckdb
-import numpy as np
-import pandas as pd
+if TYPE_CHECKING:
+    import pandas as pd
+
+duckdb: Any = None
+np: Any = None
+pd: Any = None
+
+
+def _ensure_lakehouse_deps() -> None:
+    """Lazy-load DuckDB, NumPy, and Pandas on first lakehouse call to keep cold-boot ultra-light."""
+    global duckdb, np, pd
+    if duckdb is not None:
+        return
+    import duckdb as _duckdb
+    import numpy as _np
+    import pandas as _pd
+
+    duckdb = _duckdb
+    np = _np
+    pd = _pd
 
 
 MEDALLION_SCHEMAS = ("bronze", "silver", "gold")
@@ -30,6 +49,7 @@ def sanitize_identifier(name: str) -> str:
 
 def read_uploaded_file(file_or_path: Union[str, Any], filename: Optional[str] = None) -> pd.DataFrame:
     """Load CSV, JSON, Parquet, or Excel files into a clean DataFrame."""
+    _ensure_lakehouse_deps()
     name = filename or (file_or_path if isinstance(file_or_path, str) else getattr(file_or_path, "name", "data.csv"))
     ext = os.path.splitext(name)[1].lower()
 
@@ -68,6 +88,7 @@ def read_uploaded_file(file_or_path: Union[str, Any], filename: Optional[str] = 
 
 def ensure_pandas(res: Any) -> pd.DataFrame:
     """Safely convert DuckDB relations, PyArrow tables, or DataFrames into a pandas DataFrame."""
+    _ensure_lakehouse_deps()
     if isinstance(res, pd.DataFrame):
         return res
     if hasattr(res, "df"):
@@ -81,6 +102,7 @@ def ensure_pandas(res: Any) -> pd.DataFrame:
 
 def normalize_df_for_duckdb(df: pd.DataFrame) -> pd.DataFrame:
     """Convert Pandas 3.0 StringDtype ('str') columns to object so DuckDB 1.0 can register them natively."""
+    _ensure_lakehouse_deps()
     out = df.copy()
     for col in out.columns:
         dtype_name = str(out[col].dtype)
@@ -93,6 +115,7 @@ class LakehouseManager:
     """Persistent per-tenant, per-project DuckDB lakehouse managing Bronze, Silver, Gold, and custom layers."""
 
     def __init__(self, user_id: str = "default", project_id: str = "default", db_path: Optional[str] = None):
+        _ensure_lakehouse_deps()
         safe_uid = re.sub(r"[^a-zA-Z0-9_-]", "_", str(user_id or "default")).strip("_") or "default"
         safe_pid = re.sub(r"[^a-zA-Z0-9_-]", "_", str(project_id or "default")).strip("_") or "default"
         self.user_id = safe_uid

@@ -1,14 +1,15 @@
+from __future__ import annotations
+
 from datetime import datetime, timedelta
 from typing import Any, Dict
 import os
-import numpy as np
-import pandas as pd
-
-from core.lakehouse import LakehouseManager, read_uploaded_file
 
 
-def seed_enterprise_demo(lakehouse: LakehouseManager) -> Dict[str, Any]:
+def seed_enterprise_demo(lakehouse: Any) -> Dict[str, Any]:
     """Seed a multi-table E-Commerce dataset (Orders, Customers, Inventory) across Bronze -> Silver -> Gold."""
+    import numpy as np
+    import pandas as pd
+
     rng = np.random.default_rng(2026)
 
     # 1. Customers

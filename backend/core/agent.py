@@ -1,15 +1,16 @@
+from __future__ import annotations
+
 import json
 import re
 import time
 import uuid
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from core.automl import AutoMLTrainer
-from core.lakehouse import LakehouseManager
-from core.sandbox import SafePythonSandbox
+if TYPE_CHECKING:
+    from core.lakehouse import LakehouseManager
+
 from llm_router import (
     compute_hash,
     get_cached_analysis,
@@ -162,7 +163,15 @@ class GenieAgent:
         self.api_key = api_key
         self.model_name = model_name or "router:copilot_reasoning"
         self.temperature = temperature
-        self.automl_trainer = AutoMLTrainer(lakehouse=lakehouse)
+        self._automl_trainer: Optional[Any] = None
+
+    @property
+    def automl_trainer(self) -> Any:
+        if self._automl_trainer is None:
+            from core.automl import AutoMLTrainer
+
+            self._automl_trainer = AutoMLTrainer(lakehouse=self.lakehouse)
+        return self._automl_trainer
 
     def _invoke_structured_plan(
         self,
@@ -213,6 +222,8 @@ class GenieAgent:
         plan: StructuredAnalysisPlan,
     ) -> Tuple[Dict[str, Any], Optional[str], Optional[str], Any]:
         """Run planned DuckDB SQL, optional Python/Plotly sandbox, KPI extraction, and optional AutoML."""
+        from core.sandbox import SafePythonSandbox
+
         audit: Dict[str, Any] = {
             "sql_queries": [],
             "python_steps": [],
@@ -413,6 +424,8 @@ class GenieAgent:
                 "error": str(exc),
             }
 
+        from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
         messages: List[Any] = [SystemMessage(content=system_prompt)]
         if chat_history:
             for msg in chat_history[-4:]:
@@ -500,6 +513,8 @@ class GenieAgent:
 
     def generate_notebook_code(self, user_prompt: str, target_mode: str = "python") -> str:
         """Generate executable Python or DuckDB SQL code using fast_codegen router."""
+        from langchain_core.messages import HumanMessage, SystemMessage
+
         schema_context = self.lakehouse.get_schema_context_prompt(include_samples=False)
         sys_msg = (
             "You are Quarry's Compute Canvas Code Generator.\n"
