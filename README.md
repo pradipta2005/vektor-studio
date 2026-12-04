@@ -1,9 +1,9 @@
-# Quarry — Autonomous Data Lakehouse & AI Analytics Workbench
+# DataFjord — Deep-Dive Data Lakehouse & AI Analytics Workbench
 
 **Live Application:** [vektor-studio-lemon.vercel.app](https://vektor-studio-lemon.vercel.app)  
 **API Health Endpoint:** [vektor-studio.onrender.com/api/health](https://vektor-studio.onrender.com/api/health)
 
-Quarry is a full-stack, multi-tenant data engineering and AI analytics workbench built on a **Medallion Lakehouse architecture (`Bronze → Silver → Gold`)**. It unifies raw data ingestion, no-code visual ETL pipelines, a shared SQL + Python notebook kernel, automated machine learning, and sub-3-second AI-driven BI generation inside a zero-trust, Supabase-backed workspace.
+**DataFjord** is a full-stack, multi-tenant data engineering and AI analytics workbench built on a **Medallion Lakehouse architecture (`Bronze → Silver → Gold`)**. It unifies raw data ingestion, no-code visual ETL pipelines, a shared SQL + Python notebook kernel, automated machine learning, and sub-3-second AI-driven BI generation inside a zero-trust, Supabase-backed workspace.
 
 ---
 
@@ -13,7 +13,7 @@ Quarry is a full-stack, multi-tenant data engineering and AI analytics workbench
 | :--- | :--- | :--- |
 | **Overview** | Project telemetry, Medallion layer lineage, and persisted workspace asset hub | Next.js App Router, Supabase PostgREST |
 | **Data Vault** | Multi-format dataset ingestion (`CSV`, `XLSX`, `Parquet`) into Bronze, Silver, and Gold schemas | DuckDB OLAP, Pandas |
-| **Quarry Co-Pilot** | Natural-language analyst generating verified SQL, Plotly charts, and KPI cards via SSE streaming | OpenRouter, Gemini Flash, LangChain |
+| **DataFjord Co-Pilot** | Natural-language analyst generating verified SQL, Plotly charts, and KPI cards via SSE streaming | OpenRouter, Gemini Flash, LangChain |
 | **Compute Canvas** | Interactive SQL and Python notebook sharing a live DuckDB execution context (`df` handoff) | AST-Guarded Python Sandbox, Plotly |
 | **Live Pulse** | Persistent, multi-chart BI dashboard builder with theme-adaptive visual rendering | React, Plotly.js, Supabase RLS |
 | **Model Foundry** | Automated tabular classification and regression training with metric evaluation and feature importance | Scikit-learn, NumPy |
